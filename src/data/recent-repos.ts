@@ -9,6 +9,7 @@ export interface RecentRepo {
 }
 
 const MAX_RECENT = 8;
+const EMPTY: readonly RecentRepo[] = [];
 const listeners = new Set<() => void>();
 const cache = new Map<string, readonly RecentRepo[]>();
 
@@ -35,7 +36,12 @@ function parse(raw: string | null): readonly RecentRepo[] {
   }
 }
 
+function available(): boolean {
+  return typeof localStorage !== "undefined";
+}
+
 function read(accountId: AccountId): readonly RecentRepo[] {
+  if (!available()) return [];
   const key = storageKey(accountId);
   const cached = cache.get(key);
   if (cached !== undefined) return cached;
@@ -56,6 +62,7 @@ function subscribe(listener: () => void): () => void {
 }
 
 export function rememberRepo(accountId: AccountId, owner: string, name: string): void {
+  if (!available()) return;
   const key = storageKey(accountId);
   const current = read(accountId);
   if (current[0]?.owner === owner && current[0].name === name) return;
@@ -73,7 +80,7 @@ export function useRecentRepos(): readonly RecentRepo[] {
   const value = useSyncExternalStore(
     subscribe,
     () => read(accountId),
-    () => [],
+    () => EMPTY,
   );
   return useMemo(() => value, [value]);
 }

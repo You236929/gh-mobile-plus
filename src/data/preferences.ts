@@ -85,8 +85,13 @@ function notify(): void {
   });
 }
 
+function storage(): Storage | null {
+  // Node exposes no localStorage in bare test environments.
+  return typeof localStorage === "undefined" ? null : localStorage;
+}
+
 export function readPreferences(): Preferences {
-  current ??= parse(localStorage.getItem(STORAGE_KEY));
+  current ??= parse(storage()?.getItem(STORAGE_KEY) ?? null);
   return current;
 }
 
@@ -103,12 +108,13 @@ export function usePreferences(): Preferences {
 
 export function setPreferences(patch: Partial<Preferences>): void {
   current = { ...readPreferences(), ...patch };
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(current));
+  storage()?.setItem(STORAGE_KEY, JSON.stringify(current));
   notify();
 }
 
-window.addEventListener("storage", (event) => {
-  if (event.key !== STORAGE_KEY) return;
-  current = parse(event.newValue);
-  notify();
-});
+if (typeof window !== "undefined")
+  window.addEventListener("storage", (event) => {
+    if (event.key !== STORAGE_KEY) return;
+    current = parse(event.newValue);
+    notify();
+  });
