@@ -10,6 +10,7 @@ import {
   GitFork,
   GitPullRequest,
   Lock,
+  RefreshCw,
   Scale,
   Settings,
   Share,
@@ -24,7 +25,15 @@ import { useScreenParams } from "@/app/navigation/screen.ts";
 import { repoRoute } from "@/app/router.ts";
 import type { GitHubError } from "@/data/errors";
 import { githubUrl, qualifiedRef, refKind, refName, toAppPath } from "@/data/links";
-import { useReadme, useRepository, useStar, useWatch, type Repository } from "@/data/repo";
+import {
+  useForkSync,
+  useReadme,
+  useRepository,
+  useStar,
+  useSyncFork,
+  useWatch,
+  type Repository,
+} from "@/data/repo";
 import { useIsOffline } from "@/data/status";
 import { treePath } from "@/features/code/paths.ts";
 import { useFormatters, useT } from "@/i18n/index.tsx";
@@ -198,6 +207,65 @@ function Actions(props: { repository: Repository }) {
   );
 }
 
+function ForkSync(props: { repository: Repository }) {
+  const t = useT();
+  const offline = useIsOffline();
+  const toastFailure = useFailureToast();
+  const { repository } = props;
+  const upstream =
+    repository.parent && repository.parentBranch && repository.defaultBranch
+      ? { ...repository.parent, branch: repository.parentBranch }
+      : null;
+  const status = useForkSync(repository.owner, repository.name, repository.defaultBranch, upstream);
+  const sync = useSyncFork(repository.owner, repository.name, repository.defaultBranch);
+
+  if (!status.data) return null;
+  const { position, aheadBy, behindBy } = status.data;
+  const label = `${repository.parent?.owner ?? ""}/${repository.parent?.name ?? ""}:${upstream?.branch ?? ""}`;
+  const message =
+    position === "behind"
+      ? t("repo.sync.behind", { count: behindBy, upstream: label })
+      : position === "ahead"
+        ? t("repo.sync.ahead", { count: aheadBy, upstream: label })
+        : position === "diverged"
+          ? t("repo.sync.diverged", { ahead: aheadBy, behind: behindBy, upstream: label })
+          : t("repo.sync.upToDate", { upstream: label });
+
+  const update = () => {
+    sync.mutate(undefined, {
+      onSuccess: () => {
+        showToast(t("repo.sync.synced", { upstream: label }));
+      },
+      onError: (error) => {
+        if (error.kind === "conflict") {
+          showToast(t("repo.sync.conflict", { upstream: label }));
+          return;
+        }
+        toastFailure(error, update);
+      },
+    });
+  };
+
+  return (
+    <div className={styles.forkSync}>
+      <p className={styles.forkSyncText}>
+        <GitFork className={styles.forkSyncIcon} aria-hidden />
+        {message}
+      </p>
+      {position === "behind" || position === "diverged" ? (
+        <Button
+          variant="secondary"
+          icon={<RefreshCw className={styles.toggleIcon} aria-hidden />}
+          isDisabled={offline || sync.isPending}
+          onPress={update}
+        >
+          {t("repo.sync.action")}
+        </Button>
+      ) : null}
+    </div>
+  );
+}
+
 function Readme(props: { owner: string; repo: string; gitRef: string | null }) {
   const t = useT();
   const router = useRouter();
@@ -300,6 +368,7 @@ export default function RepoScreen() {
     >
       <Header repository={details} />
       <Actions repository={details} />
+      {details.isFork && details.viewerCanPush ? <ForkSync repository={details} /> : null}
       <ListSection>
         {isEmpty ? null : (
           <ListRow

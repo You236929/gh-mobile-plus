@@ -13,7 +13,10 @@
         "owner": {
           "login": "mona"
         },
-        "name": "hello-mobile"
+        "name": "hello-mobile",
+        "defaultBranchRef": {
+          "name": "main"
+        }
       },
       "stargazerCount": 42,
       "forkCount": 7,

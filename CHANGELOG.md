@@ -10,6 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 
 - Simplified and Traditional Chinese, following the system script or chosen in Settings.
+- Sync a fork's default branch with its upstream from the repository screen, with the comparison shown before and after.
 - Share a repository link from its overflow menu through the system share sheet, with a clipboard fallback that profile sharing now uses too.
 - Native sort pickers for repository lists (owned and starred) and search results (repositories, issues/PRs, and users).
 - Profile editing, social account management, profile sharing and browsable follower lists. Profile-write consent is requested on demand.

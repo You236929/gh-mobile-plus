@@ -94,6 +94,7 @@ describe("repository screens", () => {
       isPrivate: false,
       isFork: true,
       parent: { owner: "mona", name: REPO },
+      parentBranch: "main",
       stars: 42,
       forks: 7,
       watchers: 3,

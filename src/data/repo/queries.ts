@@ -19,6 +19,9 @@ export const repositoryQuery = graphql(`
         owner {
           login
         }
+        defaultBranchRef {
+          name
+        }
       }
       stargazerCount
       forkCount

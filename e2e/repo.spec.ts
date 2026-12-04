@@ -1,5 +1,5 @@
 import type { Page } from "@playwright/test";
-import { HttpResponse } from "msw";
+import { HttpResponse, http } from "msw";
 import file from "../src/data/repo/fixtures/file.json" with { type: "json" };
 import refs from "../src/data/repo/fixtures/refs.json" with { type: "json" };
 import repository from "../src/data/repo/fixtures/repository.json" with { type: "json" };
@@ -7,7 +7,7 @@ import tree from "../src/data/repo/fixtures/tree.json" with { type: "json" };
 import enCode from "../src/i18n/messages/en/code.json" with { type: "json" };
 import enRepo from "../src/i18n/messages/en/repo.json" with { type: "json" };
 import { tapInSheet } from "./support/accounts.ts";
-import { expect, githubGraphql, signIn, test } from "./support/github.ts";
+import { API_ORIGIN, expect, githubGraphql, signIn, test } from "./support/github.ts";
 import { openInApp } from "./support/screens.ts";
 
 const REPO = "/octo-org/hello-mobile";
@@ -238,4 +238,37 @@ test("repairs a pasted tree URL at the root of a slash-named branch", async ({
 
   await expect(page).toHaveURL(`${REPO}/tree/refs%2Fheads%2Ffeature%2Fnavigation`);
   await expect(page.getByRole("link", { name: /alpha\.ts/ })).toBeVisible();
+});
+
+test("syncs a fork with its upstream branch", async ({ page, oauth, github }) => {
+  let behindBy = 3;
+  github.use(
+    http.get(`${API_ORIGIN}/repos/octo-org/hello-mobile/compare/:head`, () =>
+      HttpResponse.json({
+        status: behindBy > 0 ? "behind" : "identical",
+        ahead_by: 0,
+        behind_by: behindBy,
+      }),
+    ),
+    http.post(`${API_ORIGIN}/repos/octo-org/hello-mobile/merge-upstream`, async ({ request }) => {
+      expect(await request.json()).toEqual({ branch: "main" });
+      behindBy = 0;
+      return HttpResponse.json({ merge_type: "fast-forward", base_branch: "main" });
+    }),
+  );
+  await signIn(page, oauth);
+  await openInApp(page, REPO);
+
+  const screen = page.locator(`[data-stack-screen="${REPO}"]`);
+  const upstream = "mona/hello-mobile:main";
+  await expect(
+    screen.getByText(
+      enRepo["sync.behind.other"].replace("{count}", "3").replace("{upstream}", upstream),
+    ),
+  ).toBeVisible();
+
+  await screen.getByRole("button", { name: enRepo["sync.action"] }).click();
+  await expect(
+    screen.getByText(enRepo["sync.upToDate"].replace("{upstream}", upstream)),
+  ).toBeVisible();
 });

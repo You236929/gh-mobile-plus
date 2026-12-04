@@ -34,6 +34,7 @@ import {
 } from "./queries";
 
 export { useCreateFork, useForkReadiness } from "./fork";
+export { useForkSync, useSyncFork, type ForkSyncStatus, type ForkUpstream } from "./sync";
 export type { RepositorySettings } from "./settings";
 export { useUpdateRepositorySettings } from "./settings";
 
@@ -45,6 +46,7 @@ export interface Repository {
   isPrivate: boolean;
   isFork: boolean;
   parent: RepoRef | null;
+  parentBranch: string | null;
   stars: number;
   forks: number;
   watchers: number;
@@ -188,6 +190,7 @@ function repositoryFrom(node: RepositoryNode): Repository {
     isPrivate: node.isPrivate,
     isFork: node.isFork,
     parent: node.parent ? { owner: node.parent.owner.login, name: node.parent.name } : null,
+    parentBranch: node.parent?.defaultBranchRef?.name ?? null,
     stars: node.stargazerCount,
     forks: node.forkCount,
     watchers: node.watchers.totalCount,

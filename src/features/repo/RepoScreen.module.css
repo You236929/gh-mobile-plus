@@ -179,3 +179,32 @@
   gap: var(--space-3);
   padding: var(--space-3) var(--space-4);
 }
+
+.forkSync {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  margin: var(--space-3) var(--space-4) 0;
+  padding: var(--space-3);
+  border: var(--border-width) solid var(--color-separator);
+  border-radius: var(--radius-lg);
+}
+
+.forkSyncText {
+  display: flex;
+  flex: 1 1 12rem;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0;
+  color: var(--color-text-secondary);
+  font-size: var(--text-subhead);
+  overflow-wrap: anywhere;
+}
+
+.forkSyncIcon {
+  flex: none;
+  width: 1rem;
+  height: 1rem;
+}

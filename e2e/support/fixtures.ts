@@ -68,6 +68,9 @@ export const defaultGitHubHandlers: RequestHandler[] = [
       : HttpResponse.json(readme),
   ),
   http.get(`${API_ORIGIN}/repos/:owner/:repo/readme`, notFound),
+  http.get(`${API_ORIGIN}/repos/:owner/:repo/compare/:head`, () =>
+    HttpResponse.json({ status: "identical", ahead_by: 0, behind_by: 0 }),
+  ),
   githubGraphql.query<object, { number: number }>("Conversation", ({ variables }) =>
     HttpResponse.json(variables.number === PULL_NUMBER ? pullRequest : issue),
   ),
