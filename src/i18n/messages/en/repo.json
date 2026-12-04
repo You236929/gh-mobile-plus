@@ -1,6 +1,8 @@
 {
   "private": "Private",
   "forkOf": "Fork of",
+  "share": "Share repository",
+  "shareFailed": "Couldn’t share the repository link.",
   "stats.stars.one": "star",
   "stats.stars.other": "stars",
   "stats.forks.one": "fork",

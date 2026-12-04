@@ -12,6 +12,7 @@ import {
   Lock,
   Scale,
   Settings,
+  Share,
   Star,
   Tag,
 } from "lucide-react";
@@ -22,7 +23,7 @@ import { Page } from "@/app/Page.tsx";
 import { useScreenParams } from "@/app/navigation/screen.ts";
 import { repoRoute } from "@/app/router.ts";
 import type { GitHubError } from "@/data/errors";
-import { qualifiedRef, refKind, refName, toAppPath } from "@/data/links";
+import { githubUrl, qualifiedRef, refKind, refName, toAppPath } from "@/data/links";
 import { useReadme, useRepository, useStar, useWatch, type Repository } from "@/data/repo";
 import { useIsOffline } from "@/data/status";
 import { treePath } from "@/features/code/paths.ts";
@@ -35,6 +36,8 @@ import { ListRow, ListSection } from "@/ui/ListRow.tsx";
 import { moduleClass } from "@/ui/module-class.ts";
 import { Skeleton } from "@/ui/Skeleton.tsx";
 import { showErrorToast } from "@/ui/error-toast.ts";
+import { shareLink } from "@/ui/share.ts";
+import { showToast } from "@/ui/Toast.tsx";
 import { RefSheet } from "./RefSheet.tsx";
 import styles from "./RepoScreen.module.css";
 
@@ -276,9 +279,25 @@ export default function RepoScreen() {
   const name = refName(gitRef);
   const RefIcon = refKind(gitRef) === "tags" ? Tag : GitBranch;
   const base = `/${details.owner}/${details.name}`;
+  const share = async () => {
+    const outcome = await shareLink(githubUrl(base), `${details.owner}/${details.name}`);
+    if (outcome === "copied") showToast(t("common.copied"));
+    else if (outcome === "failed") showToast(t("repo.shareFailed"));
+  };
 
   return (
-    <Page title={details.name} largeTitle>
+    <Page
+      title={details.name}
+      largeTitle
+      menuActions={[
+        {
+          id: "share",
+          label: t("repo.share"),
+          icon: <Share aria-hidden />,
+          onAction: () => void share(),
+        },
+      ]}
+    >
       <Header repository={details} />
       <Actions repository={details} />
       <ListSection>

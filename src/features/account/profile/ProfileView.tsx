@@ -19,6 +19,7 @@ import { showToast } from "@/ui/Toast.tsx";
 import { SafeHtml } from "@/markdown/SafeHtml.tsx";
 import { Avatar } from "@/ui/Avatar.tsx";
 import { moduleClass } from "@/ui/module-class.ts";
+import { shareLink } from "@/ui/share.ts";
 import { Button } from "@/ui/Button.tsx";
 import { ErrorState, isFullScreenError } from "@/ui/ErrorState.tsx";
 import { Skeleton } from "@/ui/Skeleton.tsx";
@@ -71,18 +72,9 @@ function ProfileHeader(props: { profile: UserProfile }) {
   const { profile } = props;
   const website = profileWebUrl(profile.websiteUrl);
   const share = async () => {
-    const url = githubUrl(`/${profile.login}`);
-    try {
-      if (typeof navigator.share === "function")
-        await navigator.share({ url, title: profile.name ?? profile.login });
-      else {
-        await navigator.clipboard.writeText(url);
-        showToast(t("common.copied"));
-      }
-    } catch (error) {
-      if (error instanceof DOMException && error.name === "AbortError") return;
-      showToast(t("account.profile.shareFailed"));
-    }
+    const outcome = await shareLink(githubUrl(`/${profile.login}`), profile.name ?? profile.login);
+    if (outcome === "copied") showToast(t("common.copied"));
+    else if (outcome === "failed") showToast(t("account.profile.shareFailed"));
   };
   const stats = [
     ["repositories", profile.repositoryCount],

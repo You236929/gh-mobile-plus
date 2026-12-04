@@ -342,7 +342,7 @@ Selection uses `/pulls?segment=reviewRequested|myPrs|assigned|ciFailing`; absent
 
 ### 6.8 Repository
 
-- **Header:** owner/name, description, stars, forks, watchers, language, and license. Star and Watch toggles. Forks can be created in-app for the viewer or an eligible organization, with a chosen name and an option to copy only the default branch. The app waits for the fork to be available. Retrying this check does not submit another fork request.
+- **Header:** owner/name, description, stars, forks, watchers, language, and license. Star and Watch toggles. Forks can be created in-app for the viewer or an eligible organization, with a chosen name and an option to copy only the default branch. The app waits for the fork to be available. Retrying this check does not submit another fork request. The overflow menu shares the repository link through the system share sheet, copying it when that is unavailable.
 - **Repository administration:** Administrators of unarchived repositories can change the description, homepage, Issues, Wiki, Projects, allowed merge methods, automatic merging and automatic head branch deletion at `/:owner/:repo/settings`. Only edited fields are sent.
 - **Create repository:** The Repositories header opens `/new` for a personal repository, with a name, description, visibility and optional README. Public-only accounts can create public repositories.
 - **Sections:** README (default), Code, Issues, Pull requests, Actions, Releases.
@@ -620,3 +620,4 @@ The production URL is `https://gh-mobile-plus.pages.dev`. A push to `main` deplo
 - 2026-11-19: Added tab-root navigation drawers, a feed-first Home, profile editing with optional account-bound authorization, follower lists, repository creation, forks, general repository settings, new text files and same-repository pull requests (ADR 0017).
 - 2026-11-22: Home opens with contributions, actionable Work counts and recent repository cards. Following remains separate with an explicit personal notifications link (ADR 0018).
 - 2026-11-26: Icon-only translucent tab bar, pure-black dark theme, translucent headers, Android edge back left to the system, drag-cancelled presses, follow-the-finger sheets and drawer, the Motion dependency replaced by an in-house spring, and on-demand chunks cached on first use (ADR 0019).
+- 2026-12-04: Repository overflow menu shares the repository link through the system share sheet, with a clipboard fallback shared with profile sharing.

@@ -1,6 +1,8 @@
 {
   "private": "非公開",
   "forkOf": "フォーク元",
+  "share": "リポジトリを共有",
+  "shareFailed": "リポジトリのリンクを共有できませんでした。",
   "stats.stars.one": "スター",
   "stats.stars.other": "スター",
   "stats.forks.one": "フォーク",
