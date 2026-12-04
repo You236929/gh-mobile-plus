@@ -8,6 +8,14 @@ describe("resolveLanguage", () => {
   test("picks the first supported system language", () => {
     expect(resolveLanguage("system", ["fr-FR", "ja-JP", "en"])).toBe("ja");
   });
+  test("distinguishes Simplified and Traditional Chinese system locales", () => {
+    expect(resolveLanguage("system", ["zh-CN"])).toBe("zh-Hans");
+    expect(resolveLanguage("system", ["zh-Hans-CN"])).toBe("zh-Hans");
+    expect(resolveLanguage("system", ["zh"])).toBe("zh-Hans");
+    expect(resolveLanguage("system", ["zh-TW"])).toBe("zh-Hant");
+    expect(resolveLanguage("system", ["zh-Hant-HK"])).toBe("zh-Hant");
+    expect(resolveLanguage("system", ["zh-MO"])).toBe("zh-Hant");
+  });
   test("falls back to English", () => {
     expect(resolveLanguage("system", ["de-DE"])).toBe("en");
   });
@@ -29,8 +37,14 @@ describe("translator", () => {
     const t = createTranslator("en", await loadMessages("en"));
     expect(() => t("errors.orgAccessRestricted.title", {})).toThrow('Missing parameter "org"');
   });
-  test("ships the same keys in both languages", async () => {
-    const [en, ja] = await Promise.all([loadMessages("en"), loadMessages("ja")]);
-    expect([...ja.keys()].sort()).toEqual([...en.keys()].sort());
+  test("ships the same keys in every language", async () => {
+    const reference = [...(await loadMessages("en")).keys()].sort();
+    for (const language of ["ja", "zh-Hans", "zh-Hant"] as const) {
+      expect([...(await loadMessages(language)).keys()].sort(), language).toEqual(reference);
+    }
+  });
+  test("translates into Chinese", async () => {
+    const t = createTranslator("zh-Hant", await loadMessages("zh-Hant"));
+    expect(t("common.copied")).toBe("已複製");
   });
 });

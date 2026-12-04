@@ -6,6 +6,8 @@
   "language.footer": "「システム」は端末の言語に従います。変更はすぐに反映されます。",
   "language.en": "English",
   "language.ja": "日本語",
+  "language.zhHans": "简体中文",
+  "language.zhHant": "繁體中文",
   "theme.title": "テーマ",
   "theme.footer": "「システム」は端末のライト/ダーク設定に従います。",
   "theme.light": "ライト",

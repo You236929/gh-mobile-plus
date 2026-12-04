@@ -2,7 +2,7 @@ import { createContext, use, useEffect, useMemo, type ReactNode } from "react";
 import { MINUTE_MS, SECOND_MS } from "@/ui/time.ts";
 import type { Catalog } from "./en.ts";
 
-export type Language = "en" | "ja";
+export type Language = "en" | "ja" | "zh-Hans" | "zh-Hant";
 export type LanguagePreference = "system" | Language;
 
 type Namespace = keyof Catalog;
@@ -28,7 +28,21 @@ interface I18nValue {
   formatters: Formatters;
 }
 
-const SUPPORTED: readonly Language[] = ["en", "ja"];
+const SUPPORTED: readonly Language[] = ["en", "ja", "zh-Hans", "zh-Hant"];
+const TRADITIONAL_CHINESE_TAG = /(?:^|-)hant(?:-|$)|-(?:tw|hk|mo)(?:-|$)/;
+const CATALOGS: Record<Language, () => Promise<{ default: Catalog }>> = {
+  en: () => import("./en.ts"),
+  ja: () => import("./ja.ts"),
+  "zh-Hans": () => import("./zh-Hans.ts"),
+  "zh-Hant": () => import("./zh-Hant.ts"),
+};
+
+function languageForTag(tag: string): Language | null {
+  const [base, ...rest] = tag.toLowerCase().split("-");
+  if (base === "zh")
+    return TRADITIONAL_CHINESE_TAG.test(`-${rest.join("-")}`) ? "zh-Hant" : "zh-Hans";
+  return SUPPORTED.find((language) => language === base) ?? null;
+}
 const PLACEHOLDER = /\{(\w+)\}/g;
 const RELATIVE_UNITS: readonly [Intl.RelativeTimeFormatUnit, number][] = [
   ["year", 365 * 24 * 3600],
@@ -46,8 +60,7 @@ export function resolveLanguage(
 ): Language {
   if (preference !== "system") return preference;
   for (const tag of systemLanguages) {
-    const base = tag.toLowerCase().split("-")[0];
-    const match = SUPPORTED.find((language) => language === base);
+    const match = languageForTag(tag);
     if (match) return match;
   }
   return "en";
@@ -68,9 +81,7 @@ function flatten(catalog: Catalog): ReadonlyMap<string, string> {
 export function loadMessages(language: Language): Promise<ReadonlyMap<string, string>> {
   let pending = catalogs.get(language);
   if (!pending) {
-    pending = (language === "ja" ? import("./ja.ts") : import("./en.ts")).then((module) =>
-      flatten(module.default),
-    );
+    pending = CATALOGS[language]().then((module) => flatten(module.default));
     catalogs.set(language, pending);
   }
   return pending;

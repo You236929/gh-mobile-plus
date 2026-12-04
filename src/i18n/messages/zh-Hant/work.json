@@ -1,0 +1,23 @@
+{
+  "segment.label": "工作佇列",
+  "segment.reviewRequested": "待你審查",
+  "segment.myPrs": "我的 PR",
+  "segment.assigned": "分配給我",
+  "segment.ciFailing": "CI 失敗",
+  "checks.success": "檢查已透過",
+  "checks.failure": "檢查失敗",
+  "checks.pending": "檢查執行中",
+  "review.approved": "已批准",
+  "review.changesRequested": "已請求修改",
+  "review.reviewRequired": "需要審查",
+  "more": "共 {count} 項，顯示最近更新的 {shown} 項。",
+  "empty.reviewRequested.title": "沒有待審查的請求",
+  "empty.reviewRequested.message": "等待你審查的拉取請求會顯示在這裡。",
+  "empty.myPrs.title": "沒有未關閉的拉取請求",
+  "empty.myPrs.message": "你開啟的拉取請求在合併或關閉前會顯示在這裡。",
+  "empty.assigned.title": "沒有分配給你的任務",
+  "empty.assigned.message": "分配給你的議題和拉取請求會顯示在這裡。",
+  "empty.ciFailing.title": "沒有失敗的檢查",
+  "empty.ciFailing.message": "你未關閉的拉取請求都沒有失敗的檢查。",
+  "refresh": "重新整理工作佇列"
+}

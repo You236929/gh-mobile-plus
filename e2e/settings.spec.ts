@@ -5,6 +5,8 @@ import { http, HttpResponse } from "msw";
 import enApp from "../src/i18n/messages/en/app.json" with { type: "json" };
 import enSettings from "../src/i18n/messages/en/settings.json" with { type: "json" };
 import jaApp from "../src/i18n/messages/ja/app.json" with { type: "json" };
+import zhHansApp from "../src/i18n/messages/zh-Hans/app.json" with { type: "json" };
+import zhHantApp from "../src/i18n/messages/zh-Hant/app.json" with { type: "json" };
 import { openAccountScreen } from "./support/accounts.ts";
 import { API_ORIGIN, expect, githubGraphql, signIn, test } from "./support/github.ts";
 
@@ -46,6 +48,37 @@ test("switching the language to Japanese changes the UI text immediately", async
   await expect(page.locator('[data-tab="account"]')).toContainText(jaApp["tabs.account"]);
   await expect(page.locator("html")).toHaveAttribute("lang", "ja");
   expect(await storedPreferences(page)).toMatchObject({ language: "ja" });
+});
+
+test("switching the language to Simplified Chinese changes the UI text immediately", async ({
+  page,
+  oauth,
+}) => {
+  await signIn(page, oauth);
+  await openSection(page, enApp["settings.appearance"]);
+  await page.getByRole("radio", { name: enSettings["language.zhHans"] }).click();
+
+  await expect(
+    page.getByRole("heading", { name: zhHansApp["settings.appearance"], level: 1 }),
+  ).toBeAttached();
+  await expect(page.locator('[data-tab="account"]')).toContainText(zhHansApp["tabs.account"]);
+  await expect(page.locator("html")).toHaveAttribute("lang", "zh-Hans");
+  expect(await storedPreferences(page)).toMatchObject({ language: "zh-Hans" });
+});
+
+test("switching the language to Traditional Chinese changes the UI text immediately", async ({
+  page,
+  oauth,
+}) => {
+  await signIn(page, oauth);
+  await openSection(page, enApp["settings.appearance"]);
+  await page.getByRole("radio", { name: enSettings["language.zhHant"] }).click();
+
+  await expect(
+    page.getByRole("heading", { name: zhHantApp["settings.appearance"], level: 1 }),
+  ).toBeAttached();
+  await expect(page.locator("html")).toHaveAttribute("lang", "zh-Hant");
+  expect(await storedPreferences(page)).toMatchObject({ language: "zh-Hant" });
 });
 
 test("the theme switch applies and survives a reload", async ({ page, oauth }) => {

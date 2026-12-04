@@ -100,7 +100,7 @@ The typed API exported from `src/data/` is the contract between UI work and data
 | `src/app/` | Router, tab shell, navigation stacks, gestures, onboarding, app lock | UI agent |
 | `src/features/<area>/` | Screens per area | UI agent |
 | `src/markdown/` | The single sanitized HTML renderer | Security owner |
-| `src/i18n/` | `en` and `ja` message catalogs | UI agent |
+| `src/i18n/` | `en`, `ja`, `zh-Hans` and `zh-Hant` message catalogs | UI agent |
 | `e2e/` | Playwright tests and GitHub API fixtures | Whoever owns the feature |
 | `schema/github.graphql` | Pinned GitHub GraphQL schema snapshot for typing | Data/auth agent |
 
@@ -338,7 +338,7 @@ Selection uses `/pulls?segment=reviewRequested|myPrs|assigned|ciFailing`; absent
 - The full profile, with profile README rendering (`<login>/<login>` README when present).
 - Profile details and navigation are usable while a public profile README loads independently. A missing namesake repository leaves the profile visible.
 - My repositories, Starred, and Organizations. The Repositories tab searches owned repositories by name, including forks. Offline, it can reuse a saved search or filter the downloaded list and indicate when only part of it is available.
-- **Settings:** language (System / English / 日本語), theme (System / Light / Dark), app lock, unread badge, offline private content, accounts (add, switch, sign out, public-only indicator), about and licenses, and help (including the known limitations from this spec).
+- **Settings:** language (System / English / 日本語 / 简体中文 / 繁體中文), theme (System / Light / Dark), app lock, unread badge, offline private content, accounts (add, switch, sign out, public-only indicator), about and licenses, and help (including the known limitations from this spec).
 
 ### 6.8 Repository
 
@@ -522,9 +522,10 @@ upgrade-insecure-requests
 
 ## 9. Internationalization
 
-- `en` and `ja`, with every user-facing string in catalogs. Language comes from the system by default and can be overridden in Settings.
+- `en`, `ja`, `zh-Hans` and `zh-Hant`, with every user-facing string in catalogs. Language comes from the system by default and can be overridden in Settings.
+- Chinese follows the system script: Hant tags and the TW, HK and MO regions select Traditional, every other `zh` tag selects Simplified.
 - Relative times and numbers use `Intl.RelativeTimeFormat` and `Intl.NumberFormat`.
-- A CI check fails when a key is missing in either catalog.
+- A CI check fails when a key or placeholder is missing in any catalog.
 
 ---
 
@@ -621,3 +622,4 @@ The production URL is `https://gh-mobile-plus.pages.dev`. A push to `main` deplo
 - 2026-11-22: Home opens with contributions, actionable Work counts and recent repository cards. Following remains separate with an explicit personal notifications link (ADR 0018).
 - 2026-11-26: Icon-only translucent tab bar, pure-black dark theme, translucent headers, Android edge back left to the system, drag-cancelled presses, follow-the-finger sheets and drawer, the Motion dependency replaced by an in-house spring, and on-demand chunks cached on first use (ADR 0019).
 - 2026-12-04: Repository overflow menu shares the repository link through the system share sheet, with a clipboard fallback shared with profile sharing.
+- 2026-12-05: Simplified and Traditional Chinese catalogs, selected from the system script or in Settings (ADR 0020).

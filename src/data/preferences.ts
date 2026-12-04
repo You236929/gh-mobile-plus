@@ -2,7 +2,7 @@ import { useSyncExternalStore } from "react";
 import { property } from "./internal/json";
 
 export interface Preferences {
-  language: "system" | "en" | "ja";
+  language: "system" | "en" | "ja" | "zh-Hans" | "zh-Hant";
   theme: "system" | "light" | "dark";
   appLock: { enabled: boolean; credentialId: string | null; idleMinutes: 1 | 5 | 15 };
   unreadBadge: boolean;
@@ -12,6 +12,7 @@ export interface Preferences {
 }
 
 const STORAGE_KEY = "ghm-preferences";
+const LANGUAGE_PREFERENCES = ["system", "en", "ja", "zh-Hans", "zh-Hant"] as const;
 const DEFAULT_PREFERENCES: Preferences = {
   language: "system",
   theme: "system",
@@ -46,7 +47,7 @@ function parse(stored: string | null): Preferences {
   const lock = property(raw, "appLock");
   const credentialId = property(lock, "credentialId");
   return {
-    language: oneOf(["system", "en", "ja"], property(raw, "language"), defaults.language),
+    language: oneOf(LANGUAGE_PREFERENCES, property(raw, "language"), defaults.language),
     theme: oneOf(["system", "light", "dark"], property(raw, "theme"), defaults.theme),
     appLock: {
       enabled: flag(property(lock, "enabled"), defaults.appLock.enabled),

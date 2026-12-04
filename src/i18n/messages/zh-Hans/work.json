@@ -1,0 +1,23 @@
+{
+  "segment.label": "工作队列",
+  "segment.reviewRequested": "待你审查",
+  "segment.myPrs": "我的 PR",
+  "segment.assigned": "分配给我",
+  "segment.ciFailing": "CI 失败",
+  "checks.success": "检查已通过",
+  "checks.failure": "检查失败",
+  "checks.pending": "检查运行中",
+  "review.approved": "已批准",
+  "review.changesRequested": "已请求修改",
+  "review.reviewRequired": "需要审查",
+  "more": "共 {count} 项，显示最近更新的 {shown} 项。",
+  "empty.reviewRequested.title": "没有待审查的请求",
+  "empty.reviewRequested.message": "等待你审查的拉取请求会显示在这里。",
+  "empty.myPrs.title": "没有未关闭的拉取请求",
+  "empty.myPrs.message": "你打开的拉取请求在合并或关闭前会显示在这里。",
+  "empty.assigned.title": "没有分配给你的任务",
+  "empty.assigned.message": "分配给你的议题和拉取请求会显示在这里。",
+  "empty.ciFailing.title": "没有失败的检查",
+  "empty.ciFailing.message": "你未关闭的拉取请求都没有失败的检查。",
+  "refresh": "刷新工作队列"
+}

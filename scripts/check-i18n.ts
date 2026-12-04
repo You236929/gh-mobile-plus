@@ -1,6 +1,8 @@
 import { readdir, readFile } from "node:fs/promises";
 
 const MESSAGES = new URL("../src/i18n/messages/", import.meta.url);
+const REFERENCE = "en";
+const LANGUAGES = ["en", "ja", "zh-Hans", "zh-Hant"] as const;
 
 function placeholders(message: string): string {
   return [...new Set([...message.matchAll(/\{(\w+)\}/g)].map((match) => match[1]))]
@@ -9,20 +11,26 @@ function placeholders(message: string): string {
 }
 
 export function compareCatalogs(
-  english: Record<string, string>,
-  japanese: Record<string, string>,
+  reference: Record<string, string>,
+  target: Record<string, string>,
+  referenceLanguage = REFERENCE,
+  targetLanguage = "ja",
 ): string[] {
   const problems: string[] = [];
-  for (const key of new Set([...Object.keys(english), ...Object.keys(japanese)])) {
-    const en = english[key];
-    const ja = japanese[key];
-    if (en === undefined) problems.push(`en: missing key "${key}"`);
-    else if (!en.trim()) problems.push(`en: empty value for "${key}"`);
-    if (ja === undefined) problems.push(`ja: missing key "${key}"`);
-    else if (!ja.trim()) problems.push(`ja: empty value for "${key}"`);
-    if (en !== undefined && ja !== undefined && placeholders(en) !== placeholders(ja)) {
+  for (const key of new Set([...Object.keys(reference), ...Object.keys(target)])) {
+    const source = reference[key];
+    const translated = target[key];
+    if (source === undefined) problems.push(`${referenceLanguage}: missing key "${key}"`);
+    else if (!source.trim()) problems.push(`${referenceLanguage}: empty value for "${key}"`);
+    if (translated === undefined) problems.push(`${targetLanguage}: missing key "${key}"`);
+    else if (!translated.trim()) problems.push(`${targetLanguage}: empty value for "${key}"`);
+    if (
+      source !== undefined &&
+      translated !== undefined &&
+      placeholders(source) !== placeholders(translated)
+    ) {
       problems.push(
-        `Placeholder mismatch for "${key}": en={${placeholders(en)}} ja={${placeholders(ja)}}`,
+        `Placeholder mismatch for "${key}": ${referenceLanguage}={${placeholders(source)}} ${targetLanguage}={${placeholders(translated)}}`,
       );
     }
   }
@@ -30,12 +38,18 @@ export function compareCatalogs(
 }
 
 export function compareNamespaces(
-  english: readonly string[],
-  japanese: readonly string[],
+  reference: readonly string[],
+  target: readonly string[],
+  referenceLanguage = REFERENCE,
+  targetLanguage = "ja",
 ): string[] {
   return [
-    ...english.filter((name) => !japanese.includes(name)).map((name) => `ja: missing ${name}`),
-    ...japanese.filter((name) => !english.includes(name)).map((name) => `en: missing ${name}`),
+    ...reference
+      .filter((name) => !target.includes(name))
+      .map((name) => `${targetLanguage}: missing ${name}`),
+    ...target
+      .filter((name) => !reference.includes(name))
+      .map((name) => `${referenceLanguage}: missing ${name}`),
   ];
 }
 
@@ -68,24 +82,23 @@ async function readCatalog(
 }
 
 if (import.meta.main) {
-  const [englishFiles, japaneseFiles] = await Promise.all([
-    readNamespaces("en"),
-    readNamespaces("ja"),
-  ]);
-  const [english, japanese] = await Promise.all([
-    readCatalog("en", englishFiles),
-    readCatalog("ja", japaneseFiles),
-  ]);
-  const problems = [
-    ...compareNamespaces(englishFiles, japaneseFiles),
-    ...compareCatalogs(english, japanese),
-  ];
+  const referenceFiles = await readNamespaces(REFERENCE);
+  const reference = await readCatalog(REFERENCE, referenceFiles);
+  const problems: string[] = [];
+  for (const language of LANGUAGES) {
+    const files = await readNamespaces(language);
+    problems.push(...compareNamespaces(referenceFiles, files, REFERENCE, language));
+    if (language === REFERENCE) continue;
+    problems.push(
+      ...compareCatalogs(reference, await readCatalog(language, files), REFERENCE, language),
+    );
+  }
   if (problems.length) {
     console.error(problems.join("\n"));
     process.exitCode = 1;
   } else {
     console.log(
-      `i18n: ${String(Object.keys(english).length)} matching messages in ${String(englishFiles.length)} namespaces`,
+      `i18n: ${String(Object.keys(reference).length)} messages × ${String(LANGUAGES.length)} languages in ${String(referenceFiles.length)} namespaces`,
     );
   }
 }

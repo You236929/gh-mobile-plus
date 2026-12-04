@@ -20,7 +20,7 @@ Use GH Mobile+ to review a diff, check notifications or find a repository on you
 - **Pull requests and issues:** timelines, composer with preview and autocomplete, labels, assignees and merge. Compare existing branches and create a pull request or draft. PR state icons and colors match across lists, search and detail.
 - **Code:** browse with syntax highlighting, create or edit a text file on an existing branch, and commit directly or through a branch, fork and PR.
 - **Actions:** runs, jobs, logs, re-run, cancel, and workflow_dispatch with inputs.
-- Multiple accounts, an optional app lock, offline reading of loaded content, and English and Japanese.
+- Multiple accounts, an optional app lock, offline reading of loaded content, and English, Japanese, Simplified Chinese and Traditional Chinese.
 
 ## Requirements
 

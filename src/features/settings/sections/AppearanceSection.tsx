@@ -14,6 +14,8 @@ export function AppearanceSection() {
           { id: "system", label: t("settings.followSystem") },
           { id: "en", label: t("settings.language.en") },
           { id: "ja", label: t("settings.language.ja") },
+          { id: "zh-Hans", label: t("settings.language.zhHans") },
+          { id: "zh-Hant", label: t("settings.language.zhHant") },
         ]}
         selected={preferences.language}
         onChange={(language) => {
