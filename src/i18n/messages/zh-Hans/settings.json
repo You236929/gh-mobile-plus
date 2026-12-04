@@ -63,5 +63,9 @@
   "help.lock.title": "应用锁是隐私遮挡",
   "help.org.title": "部分组织会限制第三方应用",
   "help.org.body": "组织可以阻止未经其批准的应用，或要求单点登录。GH Mobile+ 会说明被阻止的原因并链接到 GitHub，你可以在那里申请批准或授权单点登录。",
-  "help.org.action": "在 GitHub 上查看应用访问权限"
+  "help.org.action": "在 GitHub 上查看应用访问权限",
+  "network.api.toggle": "通过代理请求 GitHub API",
+  "network.download.toggle": "通过代理下载 GitHub 文件",
+  "network.origin": "代理地址",
+  "network.footer": "下载包括 README 图片、头像、发行附件、raw 文件与构建产物。自定义地址需要在站点 Content Security Policy 中放行。"
 }

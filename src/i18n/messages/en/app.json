@@ -75,5 +75,7 @@
   "diagnostics.copy": "Copy results",
   "menu.open": "Open navigation menu",
   "menu.title": "Navigation menu",
-  "menu.profile": "Profile"
+  "menu.profile": "Profile",
+  "settings.network": "Network",
+  "tabs.recent": "Recent repositories"
 }

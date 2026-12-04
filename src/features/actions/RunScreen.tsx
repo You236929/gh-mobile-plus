@@ -1,21 +1,26 @@
 import { useState } from "react";
-import { CircleStop, GitBranch, RotateCcw } from "lucide-react";
+import { CircleStop, Download, GitBranch, Package, RotateCcw } from "lucide-react";
 import { Page } from "@/app/Page.tsx";
 import { useScreenParams } from "@/app/navigation/screen.ts";
 import { runRoute } from "@/app/router.ts";
 import {
+  downloadArtifact,
   useCancelRun,
   useRerunRun,
+  useRunArtifacts,
   useWorkflowRun,
+  type RunArtifact,
   type Job,
   type JobStep,
   type WorkflowRun,
 } from "@/data/actions";
 import { useT } from "@/i18n/index.tsx";
-import { Button } from "@/ui/Button.tsx";
+import { Button, IconButton } from "@/ui/Button.tsx";
+import { useFormatSize } from "@/features/code/size.ts";
+import { useActiveAccount } from "@/data/session";
 import { ErrorState, isFullScreenError } from "@/ui/ErrorState.tsx";
 import { ListRow, ListSection } from "@/ui/ListRow.tsx";
-import { useNow } from "@/ui/RelativeTime.tsx";
+import { RelativeTime, useNow } from "@/ui/RelativeTime.tsx";
 import { StatusIcon } from "@/ui/StatusIcon.tsx";
 import { showToast } from "@/ui/Toast.tsx";
 import { ScreenSkeleton } from "@/app/navigation/ScreenSkeleton.tsx";
@@ -67,7 +72,26 @@ export function StepRows(props: { steps: readonly JobStep[] }) {
   });
 }
 
-function RunHeader(props: { run: WorkflowRun }) {
+function CommitLine(props: { owner: string; repo: string; run: WorkflowRun }) {
+  const t = useT();
+  const { owner, repo, run } = props;
+  if (run.commitSha === null) return null;
+  const short = run.commitSha.slice(0, 7);
+  return (
+    <p className={styles.runMeta}>
+      <a
+        className={styles.commitSha}
+        href={`/${owner}/${repo}/commit/${run.commitSha}`}
+        title={t("actions.run.commit")}
+      >
+        <code>{short}</code>
+      </a>
+      {run.commitMessage ? <span className={styles.commitMessage}>{run.commitMessage}</span> : null}
+    </p>
+  );
+}
+
+function RunHeader(props: { owner: string; repo: string; run: WorkflowRun }) {
   const t = useT();
   const now = useNow();
   const { run } = props;
@@ -96,6 +120,7 @@ function RunHeader(props: { run: WorkflowRun }) {
           </span>
         ) : null}
       </p>
+      <CommitLine owner={props.owner} repo={props.repo} run={run} />
       <p className={styles.runMeta}>
         <RunByline run={run} />
       </p>
@@ -199,6 +224,48 @@ function RunActions(props: {
   );
 }
 
+function ArtifactSection(props: { owner: string; repo: string; runId: number }) {
+  const t = useT();
+  const account = useActiveAccount();
+  const formatSize = useFormatSize();
+  const query = useRunArtifacts(props.owner, props.repo, props.runId);
+  const artifacts = query.data ?? [];
+  if (artifacts.length === 0) return null;
+  const download = (artifact: RunArtifact) => {
+    void downloadArtifact(account.id, props.owner, props.repo, artifact).catch((error: unknown) => {
+      showErrorToast(t, error, t("actions.run.artifactFailed"), () => {
+        download(artifact);
+      });
+    });
+  };
+  return (
+    <ListSection title={t("actions.run.artifacts")}>
+      {artifacts.map((artifact) => (
+        <ListRow
+          key={artifact.id}
+          leading={<Package aria-hidden />}
+          title={artifact.name}
+          subtitle={`${formatSize(artifact.sizeInBytes)} · ${
+            artifact.expired ? t("actions.run.artifactExpired") : t("actions.run.artifactReady")
+          }`}
+          detail={<RelativeTime date={artifact.createdAt} />}
+          trailing={
+            <IconButton
+              label={t("actions.run.artifactDownload")}
+              isDisabled={artifact.expired}
+              onPress={() => {
+                download(artifact);
+              }}
+            >
+              <Download aria-hidden />
+            </IconButton>
+          }
+        />
+      ))}
+    </ListSection>
+  );
+}
+
 export default function RunScreen() {
   const t = useT();
   const { owner, repo, runId } = useScreenParams(runRoute);
@@ -221,9 +288,10 @@ export default function RunScreen() {
     const { run, jobs } = query.data;
     body = (
       <>
-        <RunHeader run={run} />
+        <RunHeader owner={owner} repo={repo} run={run} />
         <RunActions owner={owner} repo={repo} run={run} jobs={jobs} />
         {jobs.length === 0 ? <p className={styles.sheetNote}>{t("actions.run.noJobs")}</p> : null}
+        <ArtifactSection owner={owner} repo={repo} runId={runId} />
         {jobs.map((job) => {
           return (
             <ListSection key={job.id}>

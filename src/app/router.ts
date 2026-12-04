@@ -114,6 +114,11 @@ export const newFileRoute = createRoute({
   path: "$owner/$repo/new/$ref/$",
   component: lazy(() => import("@/features/code/CreateFileScreen.tsx")),
 });
+export const commitsRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "$owner/$repo/commits/$ref/$",
+  component: lazy(() => import("@/features/repo/CommitsScreen.tsx")),
+});
 export const issuesRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: "$owner/$repo/issues",
@@ -244,6 +249,7 @@ const routeTree = rootRoute.addChildren([
   repoSettingsRoute,
   forkRoute,
   treeRoute,
+  commitsRoute,
   blobRoute,
   editRoute,
   newFileRoute,

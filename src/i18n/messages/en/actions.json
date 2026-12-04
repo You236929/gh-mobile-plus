@@ -89,5 +89,11 @@
   "event.schedule": "Schedule",
   "event.release": "Release",
   "event.mergeGroup": "Merge queue",
-  "event.dynamic": "Dynamic"
+  "event.dynamic": "Dynamic",
+  "run.commit": "Commit",
+  "run.artifacts": "Artifacts",
+  "run.artifactDownload": "Download artifact",
+  "run.artifactReady": "Available",
+  "run.artifactExpired": "Expired",
+  "run.artifactFailed": "Couldn't download the artifact"
 }

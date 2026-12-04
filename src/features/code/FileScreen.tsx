@@ -4,6 +4,7 @@ import {
   ExternalLink,
   FileQuestion,
   FileWarning,
+  History,
   ImageOff,
   Link2,
   ListChecks,
@@ -29,11 +30,12 @@ import { moduleClass } from "@/ui/module-class.ts";
 import { SegmentedControl } from "@/ui/SegmentedControl.tsx";
 import { Skeleton } from "@/ui/Skeleton.tsx";
 import { showToast } from "@/ui/Toast.tsx";
+import { downloadUrl } from "@/data/proxy";
 import { openExternal } from "@/ui/external.ts";
 import { Breadcrumb } from "./Breadcrumb.tsx";
 import { CodeView, type LineRange } from "./CodeView.tsx";
 import { SelectLinesSheet } from "./SelectLinesSheet.tsx";
-import { editPath } from "./paths.ts";
+import { commitsPath, editPath } from "./paths.ts";
 import { useRefRedirect } from "./ref-redirect.ts";
 import { useFormatSize } from "./size.ts";
 import styles from "./FileScreen.module.css";
@@ -264,6 +266,15 @@ export default function FileScreen() {
     );
   }
 
+  menuActions.push({
+    id: "history",
+    label: t("code.history.action"),
+    icon: <History aria-hidden />,
+    onAction: () => {
+      router.history.push(commitsPath(owner, repo, refName(ref), path));
+    },
+  });
+
   let body;
   if (error) {
     body = (
@@ -322,7 +333,7 @@ export default function FileScreen() {
                 variant="primary"
                 icon={<ExternalLink aria-hidden />}
                 onPress={() => {
-                  openExternal(content.rawUrl);
+                  openExternal(downloadUrl(content.rawUrl));
                 }}
               >
                 {t("code.tooLarge.openRaw")}

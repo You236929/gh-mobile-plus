@@ -75,5 +75,7 @@
   "diagnostics.copy": "复制结果",
   "menu.open": "打开导航菜单",
   "menu.title": "导航菜单",
-  "menu.profile": "个人资料"
+  "menu.profile": "个人资料",
+  "settings.network": "网络访问",
+  "tabs.recent": "最近访问的仓库"
 }

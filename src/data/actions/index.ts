@@ -18,6 +18,7 @@ import type { Actor, Page } from "../types";
 import { parseDispatchInputs, type DispatchInput } from "./dispatch";
 
 export { parseDispatchInputs, type DispatchInput } from "./dispatch";
+export { downloadArtifact, useRunArtifacts, type RunArtifact } from "./artifacts";
 export { parseLog, type LogBlock, type LogGroup, type LogLine, type LogSpan } from "./log";
 
 export type RunStatus =
@@ -49,6 +50,8 @@ export interface WorkflowRun {
   updatedAt: string;
   runStartedAt: string | null;
   webUrl: string;
+  commitSha: string | null;
+  commitMessage: string | null;
 }
 
 export interface RunFilters {
@@ -114,6 +117,8 @@ interface RestRun {
   updated_at: string;
   run_started_at?: string | null;
   html_url: string;
+  head_sha?: string;
+  head_commit?: { message: string } | null;
 }
 
 interface RestStep {
@@ -159,6 +164,8 @@ function runFrom(run: RestRun): WorkflowRun {
     updatedAt: run.updated_at,
     runStartedAt: run.run_started_at ?? null,
     webUrl: run.html_url,
+    commitSha: run.head_sha ?? null,
+    commitMessage: run.head_commit?.message.split("\n")[0] ?? null,
   };
 }
 

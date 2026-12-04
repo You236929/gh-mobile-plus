@@ -104,5 +104,10 @@
   "create.open": "打开 {repo}",
   "forking.check": "重新检查",
   "forking.noOwner": "要派生自己的仓库，你需要有一个可创建仓库的组织。",
-  "forking.uniqueName": "请换一个名称以便在同一组织内派生。"
+  "forking.uniqueName": "请换一个名称以便在同一组织内派生。",
+  "sections.commits": "提交",
+  "commits.title": "提交记录",
+  "commits.label": "提交历史",
+  "commits.emptyTitle": "暂无提交",
+  "commits.emptyMessage": "这个路径还没有任何提交。"
 }

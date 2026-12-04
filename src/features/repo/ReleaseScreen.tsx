@@ -1,3 +1,4 @@
+import { downloadUrl } from "@/data/proxy";
 import { openExternal } from "@/ui/external.ts";
 import { Download, Package, Tag } from "lucide-react";
 import { useRouter } from "@tanstack/react-router";
@@ -104,7 +105,7 @@ export default function ReleaseScreen() {
               })}
               trailing={<Download className={styles.download} aria-hidden />}
               onPress={() => {
-                openExternal(asset.downloadUrl);
+                openExternal(downloadUrl(asset.downloadUrl));
               }}
             />
           ))}

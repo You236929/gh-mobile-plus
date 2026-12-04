@@ -2,6 +2,7 @@ import { useMemo, useRef } from "react";
 import { ExternalLink, FileSearch, FileX2, GitCommitHorizontal, WrapText } from "lucide-react";
 import { Page } from "@/app/Page.tsx";
 import { ScreenSkeleton } from "@/app/navigation/ScreenSkeleton.tsx";
+import { useLocation } from "@tanstack/react-router";
 import { useScreenParams } from "@/app/navigation/screen.ts";
 import { commitRoute } from "@/app/router.ts";
 import { useCommit, type CommitDetail } from "@/data/commits";
@@ -57,13 +58,23 @@ function FileMessage(props: { row: Extract<DiffRow, { kind: "message" }> }) {
   );
 }
 
-function Commit(props: { commit: CommitDetail }) {
+function inScope(path: string, file: ChangedFile): boolean {
+  return file.path === path || file.path.startsWith(`${path}/`);
+}
+
+function Commit(props: { commit: CommitDetail; scope: string | null }) {
   const t = useT();
   const preferences = usePreferences();
-  const { commit } = props;
+  const { commit, scope } = props;
+  const files = useMemo(
+    () => (scope === null ? commit.files : commit.files.filter((file) => inScope(scope, file))),
+    [commit.files, scope],
+  );
   const diff = useRef<DiffListHandle | null>(null);
   const jump = useSheetSession<null>();
-  const rows = useMemo(() => commitRows(commit.files), [commit.files]);
+  const rows = useMemo(() => commitRows(files), [files]);
+  const additions = files.reduce((total, file) => total + file.additions, 0);
+  const deletions = files.reduce((total, file) => total + file.deletions, 0);
   const author = commit.author?.login ?? commit.authorName;
 
   return (
@@ -100,9 +111,9 @@ function Commit(props: { commit: CommitDetail }) {
         <p className={styles.meta}>
           <GitCommitHorizontal aria-hidden />
           <code>{commit.oid.slice(0, SHORT_OID_LENGTH)}</code>
-          <span>{t("review.commit.files", { count: commit.files.length })}</span>
-          <span className={styles.additions}>+{commit.additions}</span>
-          <span className={styles.deletions}>−{commit.deletions}</span>
+          <span>{t("review.commit.files", { count: files.length })}</span>
+          <span className={styles.additions}>+{additions}</span>
+          <span className={styles.deletions}>−{deletions}</span>
         </p>
       </div>
       <DiffList
@@ -121,7 +132,7 @@ function Commit(props: { commit: CommitDetail }) {
           isOpen={jump.sheet.open}
           onOpenChange={jump.setOpen}
           title={t("review.commit.jump")}
-          options={commit.files.map((file) => ({ id: file.path, label: file.path }))}
+          options={files.map((file) => ({ id: file.path, label: file.path }))}
           emptyMessage={t("review.files.emptyTitle")}
           selected={null}
           onSelect={(path) => {
@@ -137,7 +148,9 @@ function Commit(props: { commit: CommitDetail }) {
 export default function CommitScreen() {
   const { owner, repo, sha } = useScreenParams(commitRoute);
   const commit = useCommit(owner, repo, sha);
-  if (commit.isSuccess) return <Commit commit={commit.data} />;
+  const search = useLocation({ select: (location) => location.searchStr });
+  const scope = new URLSearchParams(search).get("path");
+  if (commit.isSuccess) return <Commit commit={commit.data} scope={scope} />;
   const title = sha.slice(0, SHORT_OID_LENGTH);
   return (
     <Page title={title}>

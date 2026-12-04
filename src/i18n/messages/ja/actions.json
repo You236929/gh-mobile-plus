@@ -89,5 +89,11 @@
   "event.schedule": "スケジュール",
   "event.release": "リリース",
   "event.mergeGroup": "マージキュー",
-  "event.dynamic": "動的"
+  "event.dynamic": "動的",
+  "run.commit": "コミット",
+  "run.artifacts": "成果物",
+  "run.artifactDownload": "成果物をダウンロード",
+  "run.artifactReady": "利用可能",
+  "run.artifactExpired": "期限切れ",
+  "run.artifactFailed": "成果物をダウンロードできませんでした"
 }

@@ -148,5 +148,6 @@
   "create.ineligible.noPermission.title": "ここではファイルを作成できません",
   "create.ineligible.noPermission.message": "プッシュ権限がなく、このリポジトリのフォークも利用できません。",
   "create.ineligible.notDirectory.title": "フォルダが見つかりません",
-  "create.ineligible.notDirectory.message": "このパスはこのブランチ上のフォルダではありません。ファイル一覧に戻ってフォルダを選択してください。"
+  "create.ineligible.notDirectory.message": "このパスはこのブランチ上のフォルダではありません。ファイル一覧に戻ってフォルダを選択してください。",
+  "history.action": "履歴を表示"
 }

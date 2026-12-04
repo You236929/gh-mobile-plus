@@ -148,5 +148,6 @@
   "create.ineligible.noPermission.title": "You can’t create files here",
   "create.ineligible.noPermission.message": "You don’t have push access and forking isn’t available for this repository.",
   "create.ineligible.notDirectory.title": "Folder not found",
-  "create.ineligible.notDirectory.message": "This path isn’t a folder on this branch. Go back to the file tree to pick a folder."
+  "create.ineligible.notDirectory.message": "This path isn’t a folder on this branch. Go back to the file tree to pick a folder.",
+  "history.action": "View history"
 }

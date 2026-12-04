@@ -104,5 +104,10 @@
   "create.open": "Open {repo}",
   "forking.check": "Check again",
   "forking.noOwner": "To fork your own repository, you need an organization where you can create repositories.",
-  "forking.uniqueName": "Choose a different name to fork within the same organization."
+  "forking.uniqueName": "Choose a different name to fork within the same organization.",
+  "sections.commits": "Commits",
+  "commits.title": "Commits",
+  "commits.label": "Commit history",
+  "commits.emptyTitle": "No commits",
+  "commits.emptyMessage": "Nothing has touched this path yet."
 }

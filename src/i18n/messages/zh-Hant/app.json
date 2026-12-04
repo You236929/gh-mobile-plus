@@ -75,5 +75,7 @@
   "diagnostics.copy": "複製結果",
   "menu.open": "開啟導航選單",
   "menu.title": "導航選單",
-  "menu.profile": "個人資料"
+  "menu.profile": "個人資料",
+  "settings.network": "網路存取",
+  "tabs.recent": "最近瀏覽的倉庫"
 }

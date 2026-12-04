@@ -259,6 +259,7 @@ type GitHubError =
 - **Independent navigation stack per tab.** Switching tabs preserves each stack and its scroll positions.
 - Re-tapping the active tab scrolls to top if the screen is scrolled; otherwise it pops to the tab root. At the Search root it focuses the search field.
 - **Edge-swipe back:** a swipe starting within 20 px of the leading edge pops the stack with an interactive, cancellable transition, at 60 fps on a mid-range device. On Android the system back gesture owns that edge, so the app animates the resulting history pop instead (ADR 0019).
+- From 56 rem wide, the rail lists the eight most recently visited repositories for the active account below the destinations; the drawer shows the same list. Records are device-local.
 - Every tab root has a compact title bar. Its leading avatar or menu button opens a left navigation drawer with profile, notifications, repositories, stars, settings, account switching and the command palette. A rightward swipe starting within 64 px of the left edge also opens it. In a Safari tab and on Android, the first 20 px remain available for the platform back gesture. Detail screens retain the Back button and back gesture. Long detail titles collapse into the navigation bar on scroll.
 - Bottom sheets keep a fixed header and scroll their contents independently. The close button, Escape, a backdrop tap or a downward drag on the header dismisses them.
 - The tab bar hides while the software keyboard is open (using the `visualViewport` API).
@@ -338,7 +339,7 @@ Selection uses `/pulls?segment=reviewRequested|myPrs|assigned|ciFailing`; absent
 - The full profile, with profile README rendering (`<login>/<login>` README when present).
 - Profile details and navigation are usable while a public profile README loads independently. A missing namesake repository leaves the profile visible.
 - My repositories, Starred, and Organizations. The Repositories tab searches owned repositories by name, including forks. Offline, it can reuse a saved search or filter the downloaded list and indicate when only part of it is available.
-- **Settings:** language (System / English / 日本語 / 简体中文 / 繁體中文), theme (System / Light / Dark), app lock, unread badge, offline private content, accounts (add, switch, sign out, public-only indicator), about and licenses, and help (including the known limitations from this spec).
+- **Settings:** language (System / English / 日本語 / 简体中文 / 繁體中文), theme (System / Light / Dark), app lock, unread badge, offline private content, network proxies (API off, downloads on, both defaulting to `https://cdn.gh-proxy.org`), accounts (add, switch, sign out, public-only indicator), about and licenses, and help (including the known limitations from this spec).
 
 ### 6.8 Repository
 
@@ -346,8 +347,9 @@ Selection uses `/pulls?segment=reviewRequested|myPrs|assigned|ciFailing`; absent
 - **Fork sync:** A fork's default branch shows how it compares with the parent's default branch: up to date, a number of commits behind or ahead, or diverged. Accounts with push access on the fork can sync it in place, which fast-forwards when possible and merges the upstream branch otherwise. A conflict is reported without changing the branch, and GitHub is the place to resolve it. The comparison is refreshed after a sync.
 - **Repository administration:** Administrators of unarchived repositories can change the description, homepage, Issues, Wiki, Projects, allowed merge methods, automatic merging and automatic head branch deletion at `/:owner/:repo/settings`. Only edited fields are sent.
 - **Create repository:** The Repositories header opens `/new` for a personal repository, with a name, description, visibility and optional README. Public-only accounts can create public repositories.
-- **Sections:** README (default), Code, Issues, Pull requests, Actions, Releases.
+- **Sections:** README (default), Code, Commits, Issues, Pull requests, Actions, Releases.
 - A branch and tag switcher is available on the Code and README sections.
+- **Commit history:** the Commits row lists the current ref's commits at `/:owner/:repo/commits/:ref/*`; files and folders open the same list scoped to their path. Rows open `/:owner/:repo/commit/:sha?path=…`, where the diff shows only that file, or files under that folder.
 
 ### 6.9 Code browser and viewer
 
@@ -435,7 +437,8 @@ This is the flagship experience.
 ### 6.14 Actions
 
 - **Workflow runs list:** filter by workflow, branch, event and status, with status icons, duration and actor.
-- **Run detail:** jobs and their steps with status and timing. Actions: re-run all jobs, re-run failed jobs, and cancel.
+- **Run detail:** jobs and their steps with status and timing, the head commit (short SHA linked to its commit) and headline. Actions: re-run all jobs, re-run failed jobs, and cancel.
+- **Artifacts:** listed with size, age and expiry; downloading fetches the zip through the API with the account token.
 - **Logs:**
   - **Completed jobs:** download through `GET /repos/{o}/{r}/actions/jobs/{job_id}/logs`. Logs render in a virtualized monospace view with step folding (parsing `##[group]` and `##[endgroup]`), search, and ANSI color support. Logs over 5 MB show only the last 5 MB, with a notice.
   - **Running jobs:** step status only, refreshed every 10 seconds, plus "Open on GitHub" for live logs.
@@ -471,7 +474,7 @@ The header is served for all app routes through `public/_headers`:
 default-src 'self';
 script-src 'self';
 style-src 'self' 'unsafe-inline';
-img-src 'self' data: blob: https://avatars.githubusercontent.com https://camo.githubusercontent.com https://raw.githubusercontent.com https://user-images.githubusercontent.com https://private-user-images.githubusercontent.com https://github.com https://objects.githubusercontent.com https://repository-images.githubusercontent.com https://opengraph.githubassets.com;
+img-src 'self' data: blob: https://avatars.githubusercontent.com https://camo.githubusercontent.com https://raw.githubusercontent.com https://user-images.githubusercontent.com https://private-user-images.githubusercontent.com https://github.com https://objects.githubusercontent.com https://repository-images.githubusercontent.com https://opengraph.githubassets.com https://*.gh-proxy.org;
 media-src 'self' https://github.com https://user-images.githubusercontent.com https://private-user-images.githubusercontent.com https://objects.githubusercontent.com;
 connect-src 'self' https://api.github.com https://*.actions.githubusercontent.com https://*.blob.core.windows.net;
 worker-src 'self' blob:;
@@ -625,3 +628,5 @@ The production URL is `https://gh-mobile-plus.pages.dev`. A push to `main` deplo
 - 2026-12-04: Repository overflow menu shares the repository link through the system share sheet, with a clipboard fallback shared with profile sharing.
 - 2026-12-05: Simplified and Traditional Chinese catalogs, selected from the system script or in Settings (ADR 0020).
 - 2026-12-05: Forks compare their default branch with the parent's and can sync it in place (ADR 0021).
+- 2026-12-05: Optional API and download proxies through a configurable HTTPS relay; signed and private images stay direct (ADR 0022).
+- 2026-12-05: Branch, file and folder commit history with path-scoped commit detail, Actions artifacts and commit-aware run headers, and recent repositories in the rail and drawer (ADR 0023).

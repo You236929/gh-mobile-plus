@@ -63,5 +63,9 @@
   "help.lock.title": "アプリロックはのぞき見防止のための機能です",
   "help.org.title": "サードパーティアプリを制限している Organization があります",
   "help.org.body": "Organization は承認していないアプリをブロックしたり、シングルサインオンを必須にしたりできます。その場合、GH Mobile+ は何がブロックされているかを説明し、GitHub のページへのリンクを表示します。そのページで承認をリクエストするか、シングルサインオンを承認できます。",
-  "help.org.action": "GitHub でアプリのアクセスを確認"
+  "help.org.action": "GitHub でアプリのアクセスを確認",
+  "network.api.toggle": "GitHub API リクエストをプロキシ経由にする",
+  "network.download.toggle": "GitHub のファイルダウンロードをプロキシ経由にする",
+  "network.origin": "プロキシの URL",
+  "network.footer": "ダウンロードには README の画像、アバター、リリースの添付ファイル、raw ファイル、アーティファクトが含まれます。独自の URL はサイトの Content Security Policy で許可されている必要があります。"
 }

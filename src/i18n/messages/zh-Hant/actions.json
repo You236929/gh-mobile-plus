@@ -89,5 +89,11 @@
   "event.schedule": "定時",
   "event.release": "版本釋出",
   "event.mergeGroup": "合併佇列",
-  "event.dynamic": "動態"
+  "event.dynamic": "動態",
+  "run.commit": "提交",
+  "run.artifacts": "建置產物",
+  "run.artifactDownload": "下載建置產物",
+  "run.artifactReady": "可下載",
+  "run.artifactExpired": "已過期",
+  "run.artifactFailed": "無法下載建置產物"
 }

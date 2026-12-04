@@ -1,5 +1,6 @@
 import { useSyncExternalStore } from "react";
 import { property } from "./internal/json";
+import { DEFAULT_PROXY_ORIGIN, parseProxyOrigin } from "./internal/proxy";
 
 export interface Preferences {
   language: "system" | "en" | "ja" | "zh-Hans" | "zh-Hant";
@@ -9,6 +10,8 @@ export interface Preferences {
   keepPrivateOffline: boolean;
   softWrap: boolean;
   hideWhitespace: boolean;
+  apiProxy: { enabled: boolean; origin: string };
+  downloadProxy: { enabled: boolean; origin: string };
 }
 
 const STORAGE_KEY = "ghm-preferences";
@@ -21,6 +24,8 @@ const DEFAULT_PREFERENCES: Preferences = {
   keepPrivateOffline: true,
   softWrap: true,
   hideWhitespace: false,
+  apiProxy: { enabled: false, origin: DEFAULT_PROXY_ORIGIN },
+  downloadProxy: { enabled: true, origin: DEFAULT_PROXY_ORIGIN },
 };
 
 let current: Preferences | null = null;
@@ -32,6 +37,17 @@ function oneOf<T>(allowed: readonly T[], value: unknown, fallback: T): T {
 
 function flag(value: unknown, fallback: boolean): boolean {
   return typeof value === "boolean" ? value : fallback;
+}
+
+function proxy(
+  value: unknown,
+  fallback: { enabled: boolean; origin: string },
+): { enabled: boolean; origin: string } {
+  const origin = parseProxyOrigin(property(value, "origin"));
+  return {
+    enabled: flag(property(value, "enabled"), fallback.enabled),
+    origin: origin ?? fallback.origin,
+  };
 }
 
 function parse(stored: string | null): Preferences {
@@ -58,6 +74,8 @@ function parse(stored: string | null): Preferences {
     keepPrivateOffline: flag(property(raw, "keepPrivateOffline"), defaults.keepPrivateOffline),
     softWrap: flag(property(raw, "softWrap"), defaults.softWrap),
     hideWhitespace: flag(property(raw, "hideWhitespace"), defaults.hideWhitespace),
+    apiProxy: proxy(property(raw, "apiProxy"), defaults.apiProxy),
+    downloadProxy: proxy(property(raw, "downloadProxy"), defaults.downloadProxy),
   };
 }
 

@@ -1,4 +1,4 @@
-import { useId, useState } from "react";
+import { useEffect, useId, useState } from "react";
 import {
   BookOpen,
   ChevronsUpDown,
@@ -7,6 +7,7 @@ import {
   Eye,
   FileCode,
   GitBranch,
+  GitCommitIcon,
   GitFork,
   GitPullRequest,
   Lock,
@@ -35,7 +36,9 @@ import {
   type Repository,
 } from "@/data/repo";
 import { useIsOffline } from "@/data/status";
-import { treePath } from "@/features/code/paths.ts";
+import { useActiveAccount } from "@/data/session";
+import { rememberRepo } from "@/data/recent-repos";
+import { commitsPath, treePath } from "@/features/code/paths.ts";
 import { useFormatters, useT } from "@/i18n/index.tsx";
 import { SafeHtml } from "@/markdown/SafeHtml.tsx";
 import { Button } from "@/ui/Button.tsx";
@@ -310,7 +313,11 @@ function Readme(props: { owner: string; repo: string; gitRef: string | null }) {
 
 export default function RepoScreen() {
   const t = useT();
+  const account = useActiveAccount();
   const { owner, repo } = useScreenParams(repoRoute);
+  useEffect(() => {
+    rememberRepo(account.id, owner, repo);
+  }, [account.id, owner, repo]);
   const repository = useRepository(owner, repo);
   const [selectedRef, setSelectedRef] = useState<string | null>(null);
   const [choosingRef, setChoosingRef] = useState(false);
@@ -378,6 +385,12 @@ export default function RepoScreen() {
             href={treePath(details.owner, details.name, gitRef, "")}
           />
         )}
+        <ListRow
+          leading={<GitCommitIcon aria-hidden />}
+          title={t("repo.sections.commits")}
+          subtitle={name}
+          href={commitsPath(details.owner, details.name, gitRef, "")}
+        />
         {details.hasIssues ? (
           <ListRow
             leading={<CircleDot aria-hidden />}

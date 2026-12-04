@@ -104,5 +104,10 @@
   "create.open": "{repo} を開く",
   "forking.check": "準備状況を確認",
   "forking.noOwner": "自分のリポジトリをフォークするには、リポジトリを作成できる Organization が必要です。",
-  "forking.uniqueName": "同じ Organization にフォークするには、別のリポジトリ名を入力してください。"
+  "forking.uniqueName": "同じ Organization にフォークするには、別のリポジトリ名を入力してください。",
+  "sections.commits": "コミット",
+  "commits.title": "コミット",
+  "commits.label": "コミット履歴",
+  "commits.emptyTitle": "コミットなし",
+  "commits.emptyMessage": "このパスに触れたコミットはまだありません。"
 }

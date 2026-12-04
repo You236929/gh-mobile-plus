@@ -121,6 +121,8 @@ describe("workflows and runs", () => {
       updatedAt: "2026-11-17T10:01:12Z",
       runStartedAt: "2026-11-17T09:58:03Z",
       webUrl: `https://github.com/${OWNER}/${REPO}/actions/runs/11223344556`,
+      commitSha: "6dcb09b5b57875f334f61aebed695e2e4193db5e",
+      commitMessage: null,
     });
     expect(result.current.hasNextPage).toBe(true);
     await act(() => result.current.fetchNextPage());

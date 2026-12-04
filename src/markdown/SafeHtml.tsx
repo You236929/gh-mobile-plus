@@ -1,5 +1,7 @@
 import createDOMPurify, { type Config } from "dompurify";
 import { useId, useMemo, type JSX, type MouseEvent } from "react";
+import { downloadUrl } from "@/data/proxy";
+import { usePreferences } from "@/data/preferences";
 import styles from "./SafeHtml.module.css";
 
 const PRIVATE_IMAGE_HOST = "private-user-images.githubusercontent.com";
@@ -197,11 +199,22 @@ function imagePlaceholder(image: HTMLImageElement, label: string): void {
   (image.closest("picture") ?? image).replaceWith(placeholder);
 }
 
+function proxiedSrcset(value: string, settings: { enabled: boolean; origin: string }): string {
+  return value
+    .split(",")
+    .map((candidate) => {
+      const [url, ...descriptor] = candidate.trim().split(/\s+/);
+      return [url === undefined ? "" : downloadUrl(url, settings), ...descriptor].join(" ");
+    })
+    .join(", ");
+}
+
 function prepareHtml(
   fragment: DocumentFragment,
   prefix: string,
   offline: boolean,
   label: string,
+  proxy: { enabled: boolean; origin: string },
 ): string {
   const wrapper = document.createElement("div");
   wrapper.append(fragment.cloneNode(true));
@@ -226,6 +239,12 @@ function prepareHtml(
     const target = identifiers.get(decoded);
     if (target) anchor.setAttribute("href", "#" + target);
     else anchor.removeAttribute("href");
+  }
+  for (const element of wrapper.querySelectorAll("img, picture source")) {
+    const src = element.getAttribute("src");
+    if (src) element.setAttribute("src", downloadUrl(src, proxy));
+    const srcset = element.getAttribute("srcset");
+    if (srcset) element.setAttribute("srcset", proxiedSrcset(srcset, proxy));
   }
   if (offline) {
     for (const image of wrapper.querySelectorAll("img")) {
@@ -255,10 +274,13 @@ export function SafeHtml(props: {
 }): JSX.Element {
   const { html, className, onNavigate, toAppPath, offline = false, offlineImageLabel } = props;
   const instance = useId();
+  const proxy = usePreferences().downloadProxy;
   const sanitized = useMemo(() => purifier.sanitize(html, CONFIG), [html]);
   const prepared = useMemo(
-    () => ({ __html: prepareHtml(sanitized, `markdown-${instance}-`, offline, offlineImageLabel) }),
-    [sanitized, instance, offline, offlineImageLabel],
+    () => ({
+      __html: prepareHtml(sanitized, `markdown-${instance}-`, offline, offlineImageLabel, proxy),
+    }),
+    [sanitized, instance, offline, offlineImageLabel, proxy],
   );
 
   function navigate(event: MouseEvent<HTMLDivElement>): void {

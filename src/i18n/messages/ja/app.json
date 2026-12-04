@@ -75,5 +75,7 @@
   "diagnostics.copy": "結果をコピー",
   "menu.open": "ナビゲーションメニューを開く",
   "menu.title": "ナビゲーションメニュー",
-  "menu.profile": "プロフィール"
+  "menu.profile": "プロフィール",
+  "settings.network": "ネットワーク",
+  "tabs.recent": "最近のリポジトリ"
 }

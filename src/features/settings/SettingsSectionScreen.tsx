@@ -11,6 +11,7 @@ import { AppearanceSection } from "./sections/AppearanceSection.tsx";
 import { BadgeSection } from "./sections/BadgeSection.tsx";
 import { HelpSection } from "./sections/HelpSection.tsx";
 import { LockSection } from "./sections/LockSection.tsx";
+import { NetworkSection } from "./sections/NetworkSection.tsx";
 import { OfflineSection } from "./sections/OfflineSection.tsx";
 
 // Licenses are large; only About loads them.
@@ -22,6 +23,7 @@ const SECTION_BODIES: Readonly<Record<string, ReactNode>> = {
   "/settings/lock": <LockSection />,
   "/settings/notifications": <BadgeSection />,
   "/settings/offline": <OfflineSection />,
+  "/settings/network": <NetworkSection />,
   "/settings/about": (
     <Suspense fallback={<ScreenSkeleton />}>
       <AboutSection />

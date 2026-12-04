@@ -10,6 +10,8 @@ import {
 import { Button as AriaButton } from "react-aria-components/Button";
 import { useT, type MessageKey } from "@/i18n/index.tsx";
 import { useActiveAccount } from "@/data/session";
+import { useRecentRepos } from "@/data/recent-repos";
+import { Link } from "react-aria-components/Link";
 import { Avatar } from "@/ui/Avatar.tsx";
 import { TABS, type Tab } from "./navigation/navigator.ts";
 import { moduleClass } from "@/ui/module-class.ts";
@@ -37,6 +39,26 @@ const TAB_LABELS: Readonly<Record<Tab, MessageKey>> = {
   search: "app.tabs.search",
   account: "app.tabs.account",
 };
+
+function RecentRepos() {
+  const t = useT();
+  const repos = useRecentRepos();
+  if (repos.length === 0) return null;
+  return (
+    <div className={styles.recent}>
+      <p className={styles.recentTitle}>{t("app.tabs.recent")}</p>
+      {repos.map((repo) => (
+        <Link
+          key={`${repo.owner}/${repo.name}`}
+          href={`/${repo.owner}/${repo.name}`}
+          className={moduleClass(styles.recentLink)}
+        >
+          {repo.name}
+        </Link>
+      ))}
+    </div>
+  );
+}
 
 function activeStroke(active: boolean, tab: Tab): number {
   if (!active) return IDLE_STROKE;
@@ -89,6 +111,7 @@ export function TabBar(props: {
         <img src="/icon.svg" alt="" width={28} height={28} />
         {t("app.title")}
       </div>
+      <RecentRepos />
       {TABS.map((tab) => {
         const Icon = TAB_ICONS[tab];
         const label = t(TAB_LABELS[tab]);

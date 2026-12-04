@@ -63,5 +63,9 @@
   "help.lock.title": "App lock is a privacy screen",
   "help.org.title": "Some organizations restrict third-party apps",
   "help.org.body": "An organization can block apps it hasn’t approved, or require single sign-on. GH Mobile+ then explains what’s blocked and links to GitHub, where you can request approval or authorize single sign-on.",
-  "help.org.action": "Review app access on GitHub"
+  "help.org.action": "Review app access on GitHub",
+  "network.api.toggle": "Proxy GitHub API requests",
+  "network.download.toggle": "Proxy GitHub file downloads",
+  "network.origin": "Proxy origin",
+  "network.footer": "Downloads cover README images, avatars, release assets, raw files and artifacts. A custom origin must be allowed by the site's Content Security Policy."
 }

@@ -9,6 +9,8 @@ import {
   type GitHubFailure,
 } from "./errors";
 import type { GitHubError } from "../errors";
+import { apiOrigin } from "../proxy";
+import { proxyUrl } from "./proxy";
 import { HTTP_NOT_MODIFIED, HTTP_UNAUTHORIZED } from "./constants";
 import { property, readJson } from "./json";
 import {
@@ -107,7 +109,8 @@ function requestUrl(path: string, query: RestRequest["query"]): URL {
   for (const [name, value] of Object.entries(query ?? {})) {
     if (value !== null && value !== undefined) url.searchParams.set(name, String(value));
   }
-  return url;
+  const proxy = apiOrigin();
+  return proxy === null ? url : proxyUrl(url, proxy);
 }
 
 async function sendAuthorized(

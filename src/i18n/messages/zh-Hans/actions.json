@@ -89,5 +89,11 @@
   "event.schedule": "定时",
   "event.release": "版本发布",
   "event.mergeGroup": "合并队列",
-  "event.dynamic": "动态"
+  "event.dynamic": "动态",
+  "run.commit": "提交",
+  "run.artifacts": "构建产物",
+  "run.artifactDownload": "下载构建产物",
+  "run.artifactReady": "可下载",
+  "run.artifactExpired": "已过期",
+  "run.artifactFailed": "无法下载构建产物"
 }

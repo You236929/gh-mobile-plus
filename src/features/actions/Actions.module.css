@@ -485,3 +485,15 @@
   min-width: 0;
   overflow-wrap: anywhere;
 }
+
+.commitSha {
+  color: inherit;
+  text-decoration: none;
+}
+
+.commitMessage {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

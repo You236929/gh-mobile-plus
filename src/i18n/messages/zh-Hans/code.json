@@ -148,5 +148,6 @@
   "create.ineligible.noPermission.title": "你无法在此创建文件",
   "create.ineligible.noPermission.message": "你没有推送权限，且此仓库无法派生。",
   "create.ineligible.notDirectory.title": "找不到文件夹",
-  "create.ineligible.notDirectory.message": "此路径在该分支上不是文件夹。请返回文件树选择文件夹。"
+  "create.ineligible.notDirectory.message": "此路径在该分支上不是文件夹。请返回文件树选择文件夹。",
+  "history.action": "查看提交记录"
 }

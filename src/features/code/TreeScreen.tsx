@@ -1,4 +1,4 @@
-import { File, FilePlus, FileSymlink, Folder, FolderGit2, FolderOpen } from "lucide-react";
+import { File, FilePlus, FileSymlink, Folder, FolderGit2, FolderOpen, History } from "lucide-react";
 import { useRouter } from "@tanstack/react-router";
 import { Link } from "react-aria-components/Link";
 import { Page } from "@/app/Page.tsx";
@@ -15,7 +15,7 @@ import { moduleClass } from "@/ui/module-class.ts";
 import { Skeleton } from "@/ui/Skeleton.tsx";
 import { VirtualList } from "@/ui/VirtualList.tsx";
 import { Breadcrumb } from "./Breadcrumb.tsx";
-import { blobPath, newFilePath, treePath } from "./paths.ts";
+import { blobPath, commitsPath, newFilePath, treePath } from "./paths.ts";
 import { useRefRedirect } from "./ref-redirect.ts";
 import { useFormatSize } from "./size.ts";
 import styles from "./TreeScreen.module.css";
@@ -123,6 +123,16 @@ export default function TreeScreen() {
   return (
     <Page
       title={title}
+      menuActions={[
+        {
+          id: "history",
+          label: t("code.history.action"),
+          icon: <History aria-hidden />,
+          onAction: () => {
+            router.history.push(commitsPath(owner, repo, refName(ref), path));
+          },
+        },
+      ]}
       actions={
         canCreate ? (
           <IconButton label={t("code.create.action")} onPress={openCreate}>

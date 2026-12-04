@@ -7,6 +7,7 @@ export const SETTINGS_SECTIONS: readonly { path: string; label: MessageKey }[] =
   { path: "/settings/lock", label: "app.settings.lock" },
   { path: "/settings/notifications", label: "app.settings.notifications" },
   { path: "/settings/offline", label: "app.settings.offline" },
+  { path: "/settings/network", label: "app.settings.network" },
   { path: "/settings/about", label: "app.settings.about" },
   { path: "/settings/help", label: "app.settings.help" },
 ];

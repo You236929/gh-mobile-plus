@@ -82,3 +82,5 @@ export function useCommit(owner: string, repo: string, sha: string): UseQueryRes
     },
   });
 }
+
+export { useCommitHistory, type CommitSummary } from "./history";

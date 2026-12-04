@@ -148,5 +148,6 @@
   "create.ineligible.noPermission.title": "你無法在此建立檔案",
   "create.ineligible.noPermission.message": "你沒有推送許可權，且此倉庫無法派生。",
   "create.ineligible.notDirectory.title": "找不到資料夾",
-  "create.ineligible.notDirectory.message": "此路徑在該分支上不是資料夾。請返回檔案樹選擇資料夾。"
+  "create.ineligible.notDirectory.message": "此路徑在該分支上不是資料夾。請返回檔案樹選擇資料夾。",
+  "history.action": "查看提交記錄"
 }

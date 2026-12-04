@@ -25,6 +25,11 @@ export function editPath(owner: string, repo: string, ref: string, path: string)
   return repoRoute("edit", owner, repo, ref, path);
 }
 
+export function commitsPath(owner: string, repo: string, ref: string, path: string): string {
+  const base = `/${owner}/${repo}/commits/${encodeURIComponent(ref)}`;
+  return path ? `${base}/${encodePath(path)}` : base;
+}
+
 export function newFilePath(owner: string, repo: string, ref: string, path: string): string {
   return repoRoute("new", owner, repo, ref, path);
 }

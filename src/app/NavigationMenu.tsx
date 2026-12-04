@@ -14,6 +14,7 @@ import {
 import { Button as AriaButton } from "react-aria-components/Button";
 import { Link } from "react-aria-components/Link";
 import { useActiveAccount } from "@/data/session";
+import { useRecentRepos } from "@/data/recent-repos";
 import { useT } from "@/i18n/index.tsx";
 import { Avatar } from "@/ui/Avatar.tsx";
 import { IconButton } from "@/ui/Button.tsx";
@@ -95,6 +96,7 @@ export default function NavigationMenu(props: {
   onOpenChange: (open: boolean) => void;
 }) {
   const account = useActiveAccount();
+  const recent = useRecentRepos();
   const t = useT();
   const shell = useShell();
   const { onOpenChange } = props;
@@ -156,6 +158,21 @@ export default function NavigationMenu(props: {
                   <Icon aria-hidden /> {t(label)}
                 </Link>
               ))}
+              {recent.length > 0 ? (
+                <>
+                  <p className={styles.groupTitle}>{t("app.tabs.recent")}</p>
+                  {recent.map((repo) => (
+                    <Link
+                      key={`${repo.owner}/${repo.name}`}
+                      href={`/${repo.owner}/${repo.name}`}
+                      onPress={close}
+                      className={moduleClass(styles.row)}
+                    >
+                      <BookMarked aria-hidden /> {repo.name}
+                    </Link>
+                  ))}
+                </>
+              ) : null}
               <AriaButton
                 className={moduleClass(styles.row)}
                 onPress={() => {
