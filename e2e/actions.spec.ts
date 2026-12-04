@@ -76,6 +76,9 @@ test.beforeEach(({ github }) => {
     http.get(`${API_ORIGIN}/repos/:owner/:repo/actions/runs/:id/jobs`, () =>
       HttpResponse.json(failedJobs),
     ),
+    http.get(`${API_ORIGIN}/repos/:owner/:repo/actions/runs/:id/artifacts`, () =>
+      HttpResponse.json({ total_count: 0, artifacts: [] }),
+    ),
   );
 });
 

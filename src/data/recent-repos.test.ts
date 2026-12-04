@@ -1,38 +1,26 @@
-import { beforeEach, describe, expect, it } from "vitest";
-import { rememberRepo } from "./recent-repos";
-
-const ACCOUNT = 7;
+import { describe, expect, it } from "vitest";
+import { addRecent, parseRecent } from "./recent-repos";
 
 describe("recent repositories", () => {
-  beforeEach(() => {
-    localStorage.clear();
-  });
-
   it("keeps the latest visit on top and deduplicates", () => {
-    rememberRepo(ACCOUNT, "octo", "hello");
-    rememberRepo(ACCOUNT, "octo", "world");
-    rememberRepo(ACCOUNT, "octo", "hello");
-    const stored: unknown = JSON.parse(localStorage.getItem("ghm-recent-repos:7") ?? "[]");
-    expect(Array.isArray(stored)).toBe(true);
-    if (!Array.isArray(stored)) throw new Error("Missing storage fixture");
-    expect(stored.map((entry: { name: string }) => entry.name)).toEqual(["hello", "world"]);
+    const first = addRecent([], "octo", "hello", 1);
+    const second = addRecent(first, "octo", "world", 2);
+    const third = addRecent(second, "octo", "hello", 3);
+    expect(third.map((repo) => repo.name)).toEqual(["hello", "world"]);
+    expect(third[0]?.visitedAt).toBe(3);
   });
 
   it("caps the list at eight repositories", () => {
-    for (let index = 0; index < 10; index += 1) {
-      rememberRepo(ACCOUNT, "octo", `repo-${String(index)}`);
+    let list = addRecent([], "octo", "repo-0", 0);
+    for (let index = 1; index < 10; index += 1) {
+      list = addRecent(list, "octo", `repo-${String(index)}`, index);
     }
-    const stored: unknown = JSON.parse(localStorage.getItem("ghm-recent-repos:7") ?? "[]");
-    expect(Array.isArray(stored) ? stored.length : 0).toBe(8);
+    expect(list.length).toBe(8);
+    expect(list[0]?.name).toBe("repo-9");
   });
 
   it("ignores malformed entries", () => {
-    localStorage.setItem("ghm-recent-repos:7", JSON.stringify([{ owner: "octo" }, null]));
-    rememberRepo(ACCOUNT, "octo", "hello");
-    const stored: unknown = JSON.parse(localStorage.getItem("ghm-recent-repos:7") ?? "[]");
-    expect(Array.isArray(stored) ? stored[0] : null).toMatchObject({
-      owner: "octo",
-      name: "hello",
-    });
+    expect(parseRecent(JSON.stringify([{ owner: "octo" }, null]))).toEqual([]);
+    expect(parseRecent("{")).toEqual([]);
   });
 });

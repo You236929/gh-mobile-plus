@@ -86,6 +86,11 @@ function notify(): void {
 }
 
 function storage(): Storage | null {
+  try {
+    if (typeof window !== "undefined") return window.localStorage;
+  } catch {
+    return null;
+  }
   // Node exposes no localStorage in bare test environments.
   return typeof localStorage === "undefined" ? null : localStorage;
 }

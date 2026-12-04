@@ -17,7 +17,7 @@ function storageKey(accountId: AccountId): string {
   return `ghm-recent-repos:${String(accountId)}`;
 }
 
-function parse(raw: string | null): readonly RecentRepo[] {
+export function parseRecent(raw: string | null): readonly RecentRepo[] {
   if (raw === null) return [];
   try {
     const value: unknown = JSON.parse(raw);
@@ -36,16 +36,34 @@ function parse(raw: string | null): readonly RecentRepo[] {
   }
 }
 
-function available(): boolean {
-  return typeof localStorage !== "undefined";
+function storage(): Storage | null {
+  try {
+    if (typeof window !== "undefined") return window.localStorage;
+  } catch {
+    return null;
+  }
+  return typeof localStorage === "undefined" ? null : localStorage;
+}
+
+export function addRecent(
+  current: readonly RecentRepo[],
+  owner: string,
+  name: string,
+  visitedAt: number,
+): readonly RecentRepo[] {
+  return [
+    { owner, name, visitedAt },
+    ...current.filter((repo) => repo.owner !== owner || repo.name !== name),
+  ].slice(0, MAX_RECENT);
 }
 
 function read(accountId: AccountId): readonly RecentRepo[] {
-  if (!available()) return [];
+  const store = storage();
+  if (!store) return [];
   const key = storageKey(accountId);
   const cached = cache.get(key);
   if (cached !== undefined) return cached;
-  const value = parse(localStorage.getItem(key));
+  const value = parseRecent(store.getItem(key));
   cache.set(key, value);
   return value;
 }
@@ -62,15 +80,13 @@ function subscribe(listener: () => void): () => void {
 }
 
 export function rememberRepo(accountId: AccountId, owner: string, name: string): void {
-  if (!available()) return;
+  const store = storage();
+  if (!store) return;
   const key = storageKey(accountId);
   const current = read(accountId);
   if (current[0]?.owner === owner && current[0].name === name) return;
-  const next = [
-    { owner, name, visitedAt: Date.now() },
-    ...current.filter((repo) => repo.owner !== owner || repo.name !== name),
-  ].slice(0, MAX_RECENT);
-  localStorage.setItem(key, JSON.stringify(next));
+  const next = addRecent(current, owner, name, Date.now());
+  store.setItem(key, JSON.stringify(next));
   cache.set(key, next);
   emit();
 }

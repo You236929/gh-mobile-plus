@@ -1,14 +1,10 @@
-import { beforeEach, describe, expect, it } from "vitest";
+import { describe, expect, it } from "vitest";
 import { readPreferences, setPreferences } from "./preferences";
 import { apiOrigin, downloadUrl, parseProxyOrigin } from "./proxy";
 
 const ORIGIN = "https://cdn.gh-proxy.org";
 
 describe("network proxies", () => {
-  beforeEach(() => {
-    localStorage.clear();
-  });
-
   it("keeps the API proxy off and the download proxy on by default", () => {
     expect(apiOrigin()).toBeNull();
     expect(downloadUrl("https://raw.githubusercontent.com/o/r/main/README.md")).toBe(
