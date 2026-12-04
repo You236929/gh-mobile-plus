@@ -438,7 +438,7 @@ This is the flagship experience.
 
 - **Workflow runs list:** filter by workflow, branch, event and status, with status icons, duration and actor.
 - **Run detail:** jobs and their steps with status and timing, the head commit (short SHA linked to its commit) and headline. Actions: re-run all jobs, re-run failed jobs, and cancel.
-- **Artifacts:** listed with size, age and expiry; downloading fetches the zip through the API with the account token.
+- **Artifacts:** listed with size, age and expiry; downloading opens the web artifact URL directly, relayed when the download proxy is on.
 - **Logs:**
   - **Completed jobs:** download through `GET /repos/{o}/{r}/actions/jobs/{job_id}/logs`. Logs render in a virtualized monospace view with step folding (parsing `##[group]` and `##[endgroup]`), search, and ANSI color support. Logs over 5 MB show only the last 5 MB, with a notice.
   - **Running jobs:** step status only, refreshed every 10 seconds, plus "Open on GitHub" for live logs.

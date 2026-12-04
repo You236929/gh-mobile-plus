@@ -18,7 +18,7 @@ import type { Actor, Page } from "../types";
 import { parseDispatchInputs, type DispatchInput } from "./dispatch";
 
 export { parseDispatchInputs, type DispatchInput } from "./dispatch";
-export { downloadArtifact, useRunArtifacts, type RunArtifact } from "./artifacts";
+export { artifactDownloadUrl, useRunArtifacts, type RunArtifact } from "./artifacts";
 export { parseLog, type LogBlock, type LogGroup, type LogLine, type LogSpan } from "./log";
 
 export type RunStatus =

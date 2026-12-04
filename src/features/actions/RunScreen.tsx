@@ -4,7 +4,7 @@ import { Page } from "@/app/Page.tsx";
 import { useScreenParams } from "@/app/navigation/screen.ts";
 import { runRoute } from "@/app/router.ts";
 import {
-  downloadArtifact,
+  artifactDownloadUrl,
   useCancelRun,
   useRerunRun,
   useRunArtifacts,
@@ -17,7 +17,6 @@ import {
 import { useT } from "@/i18n/index.tsx";
 import { Button, IconButton } from "@/ui/Button.tsx";
 import { useFormatSize } from "@/features/code/size.ts";
-import { useActiveAccount } from "@/data/session";
 import { ErrorState, isFullScreenError } from "@/ui/ErrorState.tsx";
 import { ListRow, ListSection } from "@/ui/ListRow.tsx";
 import { RelativeTime, useNow } from "@/ui/RelativeTime.tsx";
@@ -29,6 +28,7 @@ import { eventLabel, formatDuration, runState } from "./run-status.ts";
 import { RunByline } from "./RunRow.tsx";
 import styles from "./Actions.module.css";
 import { showErrorToast } from "@/ui/error-toast.ts";
+import { openDownload } from "@/ui/external.ts";
 
 const HEADER_ICON_PX = 28;
 const JOB_ICON_PX = 20;
@@ -226,17 +226,12 @@ function RunActions(props: {
 
 function ArtifactSection(props: { owner: string; repo: string; runId: number }) {
   const t = useT();
-  const account = useActiveAccount();
   const formatSize = useFormatSize();
   const query = useRunArtifacts(props.owner, props.repo, props.runId);
   const artifacts = query.data ?? [];
   if (artifacts.length === 0) return null;
   const download = (artifact: RunArtifact) => {
-    void downloadArtifact(account.id, props.owner, props.repo, artifact).catch((error: unknown) => {
-      showErrorToast(t, error, t("actions.run.artifactFailed"), () => {
-        download(artifact);
-      });
-    });
+    openDownload(artifactDownloadUrl(props.owner, props.repo, props.runId, artifact));
   };
   return (
     <ListSection title={t("actions.run.artifacts")}>

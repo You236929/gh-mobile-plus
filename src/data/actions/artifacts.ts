@@ -1,11 +1,9 @@
 import { useQuery, type UseQueryResult } from "@tanstack/react-query";
-import type { AccountId } from "../session";
 import { accountKey, PRIVATE_QUERY, STALE_TIME } from "../internal/query";
-import { useActiveAccount } from "../session";
 import { apiPath, rest } from "../internal/client";
-import { getAccessToken } from "../internal/tokens";
-import { apiOrigin } from "../proxy";
-import { proxyUrl } from "../internal/proxy";
+import { useActiveAccount } from "../session";
+import { readPreferences } from "../preferences";
+import { downloadUrl } from "../proxy";
 
 export interface RunArtifact {
   id: number;
@@ -55,36 +53,15 @@ export function useRunArtifacts(
   });
 }
 
-function saveBlob(blob: Blob, filename: string): void {
-  const url = URL.createObjectURL(blob);
-  const link = document.createElement("a");
-  link.href = url;
-  link.download = filename;
-  link.rel = "noopener";
-  document.body.appendChild(link);
-  link.click();
-  link.remove();
-  setTimeout(() => {
-    URL.revokeObjectURL(url);
-  }, 1000);
-}
-
-export async function downloadArtifact(
-  accountId: AccountId,
+// The web artifact URL, relayed when the download proxy is on.
+export function artifactDownloadUrl(
   owner: string,
   repo: string,
+  runId: number,
   artifact: RunArtifact,
-): Promise<void> {
+): string {
   const target = new URL(
-    `/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/actions/artifacts/${String(artifact.id)}/zip`,
-    "https://api.github.com",
+    `https://github.com/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/actions/runs/${String(runId)}/artifacts/${String(artifact.id)}`,
   );
-  const proxy = apiOrigin();
-  const url = proxy === null ? target : proxyUrl(target, proxy);
-  const token = await getAccessToken(accountId);
-  const response = await fetch(url, {
-    headers: { Authorization: `Bearer ${token}` },
-  });
-  if (!response.ok) throw new Error(`Artifact download failed (${String(response.status)})`);
-  saveBlob(await response.blob(), `${artifact.name}.zip`);
+  return downloadUrl(target.href, readPreferences().downloadProxy);
 }
