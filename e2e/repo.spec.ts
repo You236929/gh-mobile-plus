@@ -272,3 +272,11 @@ test("syncs a fork with its upstream branch", async ({ page, oauth, github }) =>
     screen.getByText(enRepo["sync.upToDate"].replace("{upstream}", upstream)),
   ).toBeVisible();
 });
+
+test("recent repository rail", async ({ page, oauth }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await signIn(page, oauth);
+  await openInApp(page, REPO);
+  await expect(page.getByText("Recent repositories")).toBeVisible();
+  await expect(page.getByRole("link", { name: "hello-mobile", exact: true })).toBeVisible();
+});

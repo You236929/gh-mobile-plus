@@ -10,8 +10,8 @@ export interface RecentRepo {
 
 const MAX_RECENT = 8;
 const EMPTY: readonly RecentRepo[] = [];
-const listeners = new Set<() => void>();
-const cache = new Map<string, readonly RecentRepo[]>();
+const EVENT = "ghm-recent-repos";
+const cache = new Map<string, { raw: string | null; value: readonly RecentRepo[] }>();
 
 function storageKey(accountId: AccountId): string {
   return `ghm-recent-repos:${String(accountId)}`;
@@ -59,23 +59,25 @@ export function addRecent(
 
 function read(accountId: AccountId): readonly RecentRepo[] {
   const store = storage();
-  if (!store) return [];
+  if (!store) return EMPTY;
   const key = storageKey(accountId);
+  const raw = store.getItem(key);
   const cached = cache.get(key);
-  if (cached !== undefined) return cached;
-  const value = parseRecent(store.getItem(key));
-  cache.set(key, value);
+  if (cached !== undefined && cached.raw === raw) return cached.value;
+  const value = parseRecent(raw);
+  cache.set(key, { raw, value });
   return value;
 }
 
+// Chunks may hold separate module copies, so notify through the window.
 function emit(): void {
-  for (const listener of listeners) listener();
+  window.dispatchEvent(new Event(EVENT));
 }
 
 function subscribe(listener: () => void): () => void {
-  listeners.add(listener);
+  window.addEventListener(EVENT, listener);
   return () => {
-    listeners.delete(listener);
+    window.removeEventListener(EVENT, listener);
   };
 }
 
@@ -86,8 +88,9 @@ export function rememberRepo(accountId: AccountId, owner: string, name: string):
   const current = read(accountId);
   if (current[0]?.owner === owner && current[0].name === name) return;
   const next = addRecent(current, owner, name, Date.now());
-  store.setItem(key, JSON.stringify(next));
-  cache.set(key, next);
+  const raw = JSON.stringify(next);
+  store.setItem(key, raw);
+  cache.set(key, { raw, value: next });
   emit();
 }
 
