@@ -61,6 +61,10 @@
   display: none;
 }
 
+.recent {
+  display: none;
+}
+
 @media (min-width: 56rem) {
   .recent {
     display: flex;
@@ -145,10 +149,6 @@
     max-height: 40vh;
     overflow-y: auto;
   }
-}
-
-.recent {
-  display: none;
 }
 
 .recentTitle {
