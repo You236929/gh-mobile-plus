@@ -30,7 +30,7 @@
   "sections.code": "代码",
   "sections.issues": "议题",
   "sections.pulls": "拉取请求",
-  "sections.actions": "Actions",
+  "sections.actions": "CI/CD 工作",
   "sections.releases": "版本",
   "readme.title": "README",
   "readme.empty": "没有 README",

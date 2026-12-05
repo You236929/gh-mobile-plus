@@ -30,7 +30,7 @@
   "sections.code": "程式碼",
   "sections.issues": "議題",
   "sections.pulls": "拉取請求",
-  "sections.actions": "Actions",
+  "sections.actions": "CI/CD 工作",
   "sections.releases": "版本",
   "readme.title": "README",
   "readme.empty": "沒有 README",

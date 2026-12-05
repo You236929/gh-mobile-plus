@@ -1,5 +1,5 @@
 {
-  "runs.title": "Actions",
+  "runs.title": "CI/CD 工作",
   "runs.empty": "还没有工作流运行",
   "runs.emptyMessage": "当 .github/workflows 中的工作流被触发时，运行记录会显示在这里。你可以用“运行工作流”手动启动一次。",
   "runs.noMatches": "没有符合筛选条件的运行",

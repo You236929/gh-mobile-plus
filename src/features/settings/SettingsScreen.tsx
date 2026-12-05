@@ -1,4 +1,13 @@
-import { BellDot, CircleHelp, HardDriveDownload, Info, Lock, Palette, Users } from "lucide-react";
+import {
+  BellDot,
+  CircleHelp,
+  Globe,
+  HardDriveDownload,
+  Info,
+  Lock,
+  Palette,
+  Users,
+} from "lucide-react";
 import type { ReactNode } from "react";
 import { Page } from "@/app/Page.tsx";
 import { SETTINGS_SECTIONS } from "@/app/settings-sections.ts";
@@ -12,6 +21,7 @@ const ICONS: Readonly<Record<string, ReactNode>> = {
   "/settings/lock": <Lock aria-hidden />,
   "/settings/notifications": <BellDot aria-hidden />,
   "/settings/offline": <HardDriveDownload aria-hidden />,
+  "/settings/network": <Globe aria-hidden />,
   "/settings/about": <Info aria-hidden />,
   "/settings/help": <CircleHelp aria-hidden />,
 };
